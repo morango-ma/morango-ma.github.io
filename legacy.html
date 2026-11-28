@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128200912" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128203019" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3426,6 +3426,60 @@ const dplSent = (d) => {
   }));
   return m;
 };
+function dplPdfHtml(d, w) {
+  const C = (dplState().cache[d] || {})[w];
+  const SL = dplSlots(C).filter((x) => S.items[x.item] && POS.some((p) => (+(x.q || {})[p.id] || 0) > 0)).sort((a, b) => (a.t || "99").localeCompare(b.t || "99") || iname(a.item).localeCompare(iname(b.item)));
+  if (!SL.length) return "";
+  const W = WS.find((x) => x.id === w) || {};
+  const wd = (/* @__PURE__ */ new Date(d + "T12:00:00")).toLocaleDateString("ar-MA", { weekday: "long" });
+  const nm = (id) => {
+    var _a;
+    return esc(String(((_a = S.items[id]) == null ? void 0 : _a.name) || iname(id)).replace(/\s*\([^)]*\)\s*$/, ""));
+  };
+  const fr = (id) => {
+    var _a;
+    return esc(((_a = S.items[id]) == null ? void 0 : _a.fr) || "");
+  };
+  const tot = {}, tp = {};
+  SL.forEach((x) => {
+    const a = tot[x.item] = tot[x.item] || {};
+    POS.forEach((p) => {
+      const q = +(x.q || {})[p.id] || 0;
+      a[p.id] = (a[p.id] || 0) + q;
+      tp[p.id] = (tp[p.id] || 0) + q;
+    });
+  });
+  const cnt = {};
+  SL.forEach((x) => cnt[x.item] = (cnt[x.item] || 0) + 1);
+  const k = {};
+  const rows = SL.map((x) => {
+    k[x.item] = (k[x.item] || 0) + 1;
+    const s = POS.reduce((a, p) => a + (+(x.q || {})[p.id] || 0), 0);
+    return `<tr><td class="n" style="width:70px"><b>${esc(x.t || "—")}</b></td><td><b>${nm(x.item)}</b>${fr(x.item) ? ' <span style="color:#6d4c55">· ' + fr(x.item) + "</span>" : ""}${cnt[x.item] > 1 ? ` <span style="color:#c8102e">(${k[x.item]}/${cnt[x.item]})</span>` : ""}</td>${POS.map((p) => `<td class="n" style="width:80px"><b>${+(x.q || {})[p.id] || 0 ? fmt(x.q[p.id]) : "–"}</b></td>`).join("")}<td class="n" style="width:70px"><b>${fmt(s)}</b></td><td class="n" style="width:40px">☐</td></tr>`;
+  }).join("");
+  const ids = Object.keys(tot).sort((a, b) => iname(a).localeCompare(iname(b)));
+  const G = POS.reduce((a, p) => a + (tp[p.id] || 0), 0);
+  const prod = ids.map((id) => {
+    const s = POS.reduce((a, p) => a + (tot[id][p.id] || 0), 0);
+    return `<tr><td><b>${nm(id)}</b>${fr(id) ? ' <span style="color:#6d4c55">· ' + fr(id) + "</span>" : ""}</td>${POS.map((p) => `<td class="n" style="width:80px">${tot[id][p.id] ? fmt(tot[id][p.id]) : "–"}</td>`).join("")}<td class="n" style="width:90px"><b>${fmt(s)}</b></td></tr>`;
+  }).join("");
+  const ph = POS.map((p) => `<th>${esc(p.name.split(" (")[0])}</th>`).join("");
+  return `<div class="fp"><div class="hd"><div class="lg">${MLOGO}<div><div class="wm">MORANGO</div><div class="ws">مورانڭو</div></div></div><div class="hr"><div class="ft">PROGRAMME D'ENVOI</div><div class="dt">${esc(wd)} ${d.split("-").reverse().join("/")}</div></div></div>
+   <h1 style="font-size:20px">📋 برنامج الإرسال · ${W.i || ""} ${esc((W.name || w).split(" (")[0])}</h1>
+   <div class="meta">✍️ ${esc(C.by || "")} · ${C.ts ? dhm(C.ts) : ""} · ${SL.length} خرجة · المجموع ${fmt(G)}</div>
+   <h2 style="font-size:16px;margin:12px 0 4px">⏰ الخرجات حسب الوقت</h2>
+   <table><thead><tr><th>⏰</th><th>المنتوج · Produit</th>${ph}<th>المجموع</th><th>✓</th></tr></thead><tbody>${rows}<tr><td></td><td><b>المجموع</b></td>${POS.map((p) => `<td class="n"><b>${fmt(tp[p.id] || 0)}</b></td>`).join("")}<td class="n"><b>${fmt(G)}</b></td><td></td></tr></tbody></table>
+   <h2 style="font-size:16px;margin:14px 0 4px">🧁 شنو خاص يتوجد (المجموع لكل منتوج)</h2>
+   <table><thead><tr><th>المنتوج · Produit</th>${ph}<th>المجموع</th></tr></thead><tbody>${prod}</tbody></table>
+   <div class="sg"><div>✍️ الشاف · Chef : ........................</div><div>✍️ الإدارة : ........................</div></div></div>`;
+}
+function dplPdf(w) {
+  var _a;
+  const P = dplState(), d = P.d;
+  const L = (w ? [w] : WS.map((x) => x.id)).map((x) => dplPdfHtml(d, x)).filter(Boolean);
+  if (!L.length) return toast("ما كاين حتى برنامج باش نطبعو", true);
+  pagesPdf(L, "programme-" + (w ? fslug((((_a = WS.find((x) => x.id === w)) == null ? void 0 : _a.name) || w).split(" (")[0]) + "-" : "") + d + ".pdf");
+}
 function vDayPlan() {
   if (!(isMgr() || me.role === "prod" || me.role === "ws")) return emptyB("🔒", "ما عندكش الحق.");
   const P = dplState(), d = P.d;
@@ -3466,7 +3520,7 @@ function vDayPlan() {
     });
     const list = ent.filter((x) => POS.some((p) => (+(x.q || {})[p.id] || 0) > 0 || (+(x.sq || {})[p.id] || 0) > 0)).sort((a, b) => (a.t || "99").localeCompare(b.t || "99") || iname(a.item).localeCompare(iname(b.item)));
     const can = dplCan(w.id);
-    const btn = can ? `<button class="btn small" data-act="dpledit" data-id="${w.id}">${SLs.length ? "✏️ بدل" : "➕ عمر"} البرنامج</button>` : "";
+    const btn = (SLs.length ? `<button class="btn small" data-act="dplpdf" data-id="${w.id}">📄 PDF</button> ` : "") + (can ? `<button class="btn small" data-act="dpledit" data-id="${w.id}">${SLs.length ? "✏️ بدل" : "➕ عمر"} البرنامج</button>` : "");
     if (!list.length) return `<section class="card"><div class="head"><h2>${w.i} ${esc(w.name.split(" (")[0])}</h2>${btn}</div><p class="muted">ما كاين حتى برنامج لهاد النهار.</p></section>`;
     let tp = {}, ts = {};
     const cell = (pq, sq) => {
@@ -3494,7 +3548,7 @@ function vDayPlan() {
     return `<section class="card"><div class="head"><h2>${w.i} ${esc(w.name.split(" (")[0])}</h2>${btn}</div><div style="overflow-x:auto"><table class="dtab" style="width:100%"><tr><th>المنتوج</th><th>⏰</th>${POS.map((p) => `<th>${esc(p.name.split(" (")[0])}</th>`).join("")}<th>المجموع</th></tr>${rows}<tr><td><b>المجموع</b></td><td></td>${POS.map((p) => cell(tp[p.id] || 0, ts[p.id] || 0)).join("")}${cell(tP, tS)}</tr></table></div>${(C[w.id] || {}).by ? `<p class="muted" style="margin:4px 0 0">✍️ ${esc(C[w.id].by)} · ${dhm(C[w.id].ts)}</p>` : ""}</section>`;
   }).join("");
   const sum = past && gp ? `<div class="stats"><div class="stat"><span>📋 المبرمج</span><b>${fmt(gp)}</b></div><div class="stat"><span>🚚 اللي مشا</span><b>${fmt(gs)}</b></div><div class="stat"><span>🎯 النسبة</span><b class="${gs < gp * 0.9 ? "neg" : ""}">${Math.round(gs / gp * 100)}%</b></div></div>` : "";
-  return head + `<p class="muted">${past ? "كل خانة: الرقم الكبير = المبرمج · 🚚 = اللي تصيفط بصح · (+/−) = الفرق." : "البرنامج ديال " + d + ". عمرو فالليل وكل بوسط غادي يعرف شنو يخرج لكل محل."} <button class="link" data-act="dplreload">حدث</button></p>` + sum + blocks;
+  return head + `<p class="muted">${past ? "كل خانة: الرقم الكبير = المبرمج · 🚚 = اللي تصيفط بصح · (+/−) = الفرق." : "البرنامج ديال " + d + ". عمرو فالليل وكل بوسط غادي يعرف شنو يخرج لكل محل."} <button class="link" data-act="dplreload">حدث</button> · <button class="link" data-act="dplpdf" data-id="">📄 PDF ديال كل الورشات</button></p>` + sum + blocks;
 }
 const dplRet = (d, w) => {
   const y = shiftDay(d, -1), m = {};
@@ -20985,6 +21039,7 @@ const ACT = {
     render();
   },
   dpledit: (el) => sheetDplEdit(el.dataset.id),
+  dplpdf: (el) => dplPdf(el.dataset.id || ""),
   dplreload: () => {
     const P = dplState();
     delete P.cache[P.d];
