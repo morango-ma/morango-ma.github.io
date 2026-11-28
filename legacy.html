@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128165242" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128194510" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3124,7 +3124,7 @@ function allTiles() {
   add({ i: "🙂", l: "الحساب ديالي", a: "profile", c: 4 });
   if (vendRole()) {
     const sh = openShift(me.loc || S.pos);
-    return [{ i: "🛍️", l: sh ? "البيع" : "البيع (لاكيس مسدودة)", a: "go", v: "pos", c: 1 }, { i: "✅", l: "المهام ديالي والجرد", a: "mytasks", c: 5, b: helperPending(me.id).length }, ...frOf(me.loc || S.pos).length ? [{ i: "🌡️", l: "الحرارة ديال الفيترينات", a: "tempin", b: tempDue(me.loc || S.pos).length, c: 4 }] : [], { i: "📸", l: "صور الفيترينة والنظافة", a: "vitshot", c: 3 }, ...canRcvAt(me.loc || S.pos) ? [{ i: "📦", l: "استلام السلعة من الأتولي", a: "rcvlist", c: 4, b: S.pend.filter((o) => o.type === "transfer" && o.pos === (me.loc || S.pos)).length }] : [], { i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", c: 3 }, { i: "📅", l: "البلانينگ ديالي", a: "myplan", c: 3 }, { i: "🙂", l: "الحساب ديالي", a: "profile", c: 4 }];
+    return [{ i: "🛍️", l: sh ? "البيع" : "البيع (لاكيس مسدودة)", a: "go", v: "pos", c: 1 }, { i: "✅", l: "المهام ديالي والجرد", a: "mytasks", c: 5, b: helperPending(me.id).length }, ...frOf(me.loc || S.pos).length ? [{ i: "🌡️", l: "الحرارة ديال الفيترينات", a: "tempin", b: tempDue(me.loc || S.pos).length, c: 4 }] : [], { i: "📸", l: "صور الفيترينة والنظافة", a: "vitshot", c: 3 }, ...canRcvAt(me.loc || S.pos) ? [{ i: "📦", l: "استلام السلعة من الأتولي", a: "rcvlist", c: 4, b: S.pend.filter((o) => o.type === "transfer" && o.pos === (me.loc || S.pos)).length }] : [], { i: "🔁", l: "تحويل سلعة لمحل آخر", a: "shopx", c: 5, b: xreqs().filter((o) => o.ws === (me.loc || S.pos)).length }, { i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", c: 3 }, { i: "📅", l: "البلانينگ ديالي", a: "myplan", c: 3 }, { i: "🙂", l: "الحساب ديالي", a: "profile", c: 4 }];
   }
   return out;
 }
@@ -4167,12 +4167,12 @@ function homeTiles(arr) {
     if (frOf(p).length) T.push({ i: "🌡️", l: "الحرارة ديال الفيترينات", a: "tempin", b: tempDue(p).length, c: 4 });
     T.push({ i: "📦", l: "التغليف واللوازم", a: "go", v: "pack", b: S.preqs.filter((x) => x.pos === p && x.status === "approved").length, c: 2 });
     T.push({ i: "📨", l: "طلب من الورشة", a: "go", v: "posreqs", b: S.posreqs.filter((x) => x.pos === p && (x.status === "accepted" || (x.replies || []).length && x.updTs > Date.now() - 36e5 * 3)).length, c: 6 });
-    T.push({ i: "📦", l: "استلام السلعة", a: "go", v: "pos", b: pendT.filter((o) => o.pos === p).length, c: 4 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", b: act.filter((o) => o.pos === p).length, c: 3 });
+    T.push({ i: "📦", l: "استلام السلعة", a: "go", v: "pos", b: pendT.filter((o) => o.pos === p).length, c: 4 }, { i: "🔁", l: "تحويل سلعة لمحل آخر", a: "shopx", c: 5, b: xreqs().filter((o) => o.ws === p).length }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", b: act.filter((o) => o.pos === p).length, c: 3 });
     if (sh) T.push({ i: "🔒", l: "إغلاق النوبة والجرد", a: "closeshift", c: 6 });
     T.push({ i: "↩️", l: "إرجاع غير المباع", a: "returnpos", c: sh ? 2 : 6 });
   }
   if (r === "admin" || r === "manager" || r === "seller") T.push({ i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 });
-  if (r === "admin" || r === "manager") T.push({ i: "🎯", l: "مراقبة الأثمنة", a: "go", v: "pxcheck", c: 5, b: 0 });
+  if (r === "admin" || r === "manager") T.push({ i: "🎯", l: "مراقبة الأثمنة", a: "go", v: "pxcheck", c: 5, b: 0 }, { i: "🔁", l: "تحويل السلعة بين المحلات", a: "shopx", c: 4, b: xreqs().length });
   if (r === "prod" || r === "admin" || r === "manager") T.push({ i: "🏪", l: "لائحة الموردين", a: "sups", c: 6 });
   if (r === "prod") T.push({ i: "🔧", l: "طلب أدوات العمل (لورشة)", a: "newpreq", k: "tools", c: 2, b: 0 });
   if (r === "ws") T.push({ i: "🔧", l: "طلب أدوات العمل", a: "newpreq", k: "tools", c: 2, b: 0 }, { i: "⚙️", l: "المعدات ديال الورشة", v: "equip", c: 3, b: eqDue(me.loc) ? 1 : 0 });
@@ -4253,6 +4253,7 @@ function alertsFor() {
 const trItems = (o) => `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${(o.lines || []).map((l) => `<span class="tag">${esc(iname(l.item).split(" (")[0])} <b>×${fmt(l.qty)}</b></span>`).join("")}</div>`;
 function alertsFor0() {
   const r = me.role, A = [];
+  xreqs().filter((o) => isMgr() || r === "seller" && o.ws === (me.loc || S.pos)).forEach((o) => A.push(`<div class="alert warn" data-act="shopxapv" data-id="${o.id}"><div class="lead"><span class="em">🔁</span><div><b>${isMgr() ? "تحويل كيتسنى الموافقة ديالك" : "التحويل كيتسنى موافقة الإدارة"}</b><div class="muted">${esc(LOC[o.ws])} ← ${esc(LOC[o.pos])} · ${esc(o.by || "")} ${hm(o.ts)}${o.note ? " · " + esc(o.note) : ""}</div>${trItems(o)}</div></div><span class="tag warn">${isMgr() ? "قرر" : "⏳"}</span></div>`));
   if (isMgr()) retAll().filter((x) => x.status === "pending").forEach((x) => A.push(`<div class="alert warn" data-act="retopen" data-id="${x.id}"><div class="lead"><span class="em">↩️</span><div><b>${x.lateMin > 0 ? "⏰ متأخر · " : ""}ريتور كيتسنى الموافقة ديالك: ${money(x.total)}</b><div class="muted">🧾 ${esc(x.ticketNo)} · ${esc(LOC[x.pos] || "")} · 💁 ${esc(x.by)} ${hm(x.ts)} · ${esc(x.why || "")}</div></div></div><span class="tag warn">شوف</span></div>`));
   if (me.role === "seller" && !vendRole()) retAll().filter((x) => x.status === "approved" && x.byId === me.id).forEach((x) => A.push(`<div class="alert good" data-act="retopen" data-id="${x.id}"><div class="lead"><span class="em">↩️</span><div><b>✅ تقبل الريتور: ${money(x.total)}</b><div class="muted">🧾 ${esc(x.ticketNo)} · كملي مع الزبون</div></div></div><span class="tag good">كمل</span></div>`));
   if (isMgr() || isProd() || canBuy()) {
@@ -6264,7 +6265,7 @@ function sheetProduce(kind, pre) {
   });
 }
 const sNorm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ًͯ-ْ]/g, "").replace(/[أإآ]/g, "ا").replace(/[ڭگ]/g, "ك").replace(/ى/g, "ي").replace(/ة/g, "ه");
-function sendList(ws, rows, qv) {
+function sendList(ws, rows, qv, lbl) {
   if (!rows.length) return '<p class="muted">ما كاين حتى منتوج مفيني.</p>';
   const order = catsOf(ws);
   const cats = [...new Set(rows.map((i) => i.cat || "أخرى"))].sort((a, b) => {
@@ -6273,7 +6274,7 @@ function sendList(ws, rows, qv) {
   });
   const sh = (c) => esc(String(c).replace(/\s*\(.*\)\s*$/, ""));
   const chips = `<div class="chips sendchips" style="padding:2px 0 6px"><button type="button" class="chip on" data-scat="">الكل</button>${cats.map((c) => `<button type="button" class="chip" data-scat="${esc(c)}">${sh(c)} <small>${rows.filter((i) => (i.cat || "أخرى") === c).length}</small></button>`).join("")}<button type="button" class="chip" data-scat="__q">✅ اللي فيهم الكمية</button></div>`;
-  const body = cats.map((c) => `<div class="sendgrp" data-cat="${esc(c)}"><div class="sendgh" style="font-weight:800;margin:10px 0 2px;color:var(--acc,#b3142f)">${sh(c)}</div>${rows.filter((i) => (i.cat || "أخرى") === c).map((i) => `<div class="sendrow" data-cat="${esc(c)}" data-nm="${esc(sNorm((i.name || "") + " " + (i.fr || "") + " " + (i.nameFull || "")))}">${prow(i.id, "فالورشة: " + fmt(stockOf(ws, i.id)), stepper("data-line", i.id, qv(i.id), i.unit))}</div>`).join("")}</div>`).join("");
+  const body = cats.map((c) => `<div class="sendgrp" data-cat="${esc(c)}"><div class="sendgh" style="font-weight:800;margin:10px 0 2px;color:var(--acc,#b3142f)">${sh(c)}</div>${rows.filter((i) => (i.cat || "أخرى") === c).map((i) => `<div class="sendrow" data-cat="${esc(c)}" data-nm="${esc(sNorm((i.name || "") + " " + (i.fr || "") + " " + (i.nameFull || "")))}">${prow(i.id, (lbl || "فالورشة: ") + fmt(stockOf(ws, i.id)), stepper("data-line", i.id, qv(i.id), i.unit))}</div>`).join("")}</div>`).join("");
   return `<style>.sendchips .chip.on{background:#c8102e;color:#fff;border-color:transparent}</style><div class="field"><span class="lbl">شنو غادي تصيفط؟</span><input class="big-in" id="ssearch" type="search" placeholder="🔍 قلب على منتوج… / Rechercher" autocomplete="off" style="margin-bottom:6px">${chips}<div id="sendbody">${body}</div><p class="muted" id="sendnone" hidden>ما لقيت حتى منتوج.</p></div>`;
 }
 function sendListWire(f) {
@@ -6304,6 +6305,105 @@ function sendListWire(f) {
     $$("[data-scat]", box).forEach((x) => x.classList.toggle("on", x === b));
     apply();
   }));
+}
+const xreqs = () => allOps().filter((o) => o.type === "shopx" && o.status === "wait");
+const xAvg = (loc, id) => {
+  var _a, _b, _c;
+  const a = (_c = (_b = (_a = S.stock) == null ? void 0 : _a[loc]) == null ? void 0 : _b.avg) == null ? void 0 : _c[id];
+  return a != null ? +a : costOf(id, 0);
+};
+function sheetShopX() {
+  const mgr = isMgr();
+  const from0 = mgr ? POS.some((x) => x.id === S.pos) ? S.pos : POS[0].id : me.loc || S.pos;
+  const mine = allOps().filter((o) => o.type === "shopx" && (mgr || o.ws === from0) && o.date >= daysAgo(2)).slice(0, 6);
+  openSheet("🔁 تحويل سلعة لمحل آخر", `${mgr ? choice("xfrom", "من المحل", POS.map((x) => ({ v: x.id, l: x.name, i: x.i })), from0, 2) : `<input type="hidden" id="xfrom" name="xfrom" value="${from0}"><div class="field"><span class="lbl">من</span><b>${LOCI[from0] || ""} ${esc(LOC[from0] || "")}</b></div>`}<div id="xtobox"></div>
+   <div class="alert acc" style="cursor:default"><div class="lead"><span class="em">ℹ️</span><div><b>كيفاش خدام؟</b><div class="muted">1) كتصيفطي الطلب · 2) الإدارة كتوافق (السلعة كتخرج من المخزون ديالك) · 3) المحل الآخر كيحسب ويأكد الاستلام.</div></div></div></div>
+   <div id="slines"></div>${fld("xnote", "📝 علاش؟ (اختيارية)", '<input id="xnote" name="xnote" class="big-in" placeholder="مثلاً: سالا عندهم، ولا كتر عندنا">')}${errP}<button class="btn primary block" type="submit">📨 صيفط الطلب للإدارة</button>
+   ${mine.length ? `<div class="field"><span class="lbl">آخر الطلبات</span>${mine.map((o) => {
+    var _a;
+    return `<div class="alert ${o.status === "rejected" ? "bad" : ""}" style="cursor:default"><div class="lead"><span class="em">${o.status === "wait" ? "⏳" : "⛔"}</span><div><b>${esc(LOC[o.ws])} ← ${esc(LOC[o.pos])} · ${o.status === "wait" ? "كيتسنى الموافقة" : "ترفض"}</b><div class="muted">${hm(o.ts)} · ${esc(o.by || "")}${((_a = o.apv) == null ? void 0 : _a.why) ? " · " + esc(o.apv.why) : ""}</div>${trItems(o)}</div></div></div>`;
+  }).join("")}</div>` : ""}`, async (f) => {
+    var _a, _b;
+    const from = f.xfrom.value, to = (_a = f.xto) == null ? void 0 : _a.value;
+    if (!to || to === from) return ferr("ختاري المحل اللي غادي تمشي ليه السلعة.");
+    const lines = $$("input[data-line]", f).map((i) => ({ item: i.dataset.line, qty: num(i.value), unitCost: xAvg(from, i.dataset.line) })).filter((l) => l.qty > 0);
+    if (!lines.length) return ferr("زيدي الكمية ديال منتوج واحد على الأقل.");
+    const over = lines.filter((l) => l.qty > Math.max(0, stockOf(from, l.item)) + 1e-9);
+    if (over.length) return ferr("⚠️ كتر من اللي كاين فالمحل: " + over.map((l) => iname(l.item) + " (" + fmt(Math.max(0, stockOf(from, l.item))) + ")").join("، "));
+    busy(f, true);
+    try {
+      await newOp({ type: "shopx", kind: "p2p", ws: from, from, pos: to, lines, status: "wait", note: (((_b = f.xnote) == null ? void 0 : _b.value) || "").trim() });
+      closeSheet();
+      toast("📨 تصيفط الطلب، كيتسنى موافقة الإدارة");
+    } catch (e) {
+      fail(f, e);
+    }
+  }, (f) => {
+    let last = null;
+    const upd = () => {
+      var _a;
+      const from = f.xfrom.value;
+      if (from === last) return;
+      last = from;
+      const others = POS.filter((x) => x.id !== from);
+      $("#xtobox", f).innerHTML = others.length === 1 ? `<input type="hidden" id="xto" name="xto" value="${others[0].id}"><div class="field"><span class="lbl">لفين؟</span><b>${others[0].i || ""} ${esc(others[0].name)}</b></div>` : choice("xto", "لفين؟", others.map((x) => ({ v: x.id, l: x.name, i: x.i })), (_a = others[0]) == null ? void 0 : _a.id, 2);
+      const rows = itemsArr().filter((i) => (i.kind === "final" || i.kind === "pack") && stockOf(from, i.id) > 0 && !i.archived);
+      $("#slines", f).innerHTML = sendList(from, rows, () => "", "فالمحل: ");
+      sendListWire(f);
+    };
+    f.addEventListener("change", (e) => {
+      if (e.target.id === "xfrom" || e.target.name === "xfrom") upd();
+    });
+    upd();
+  });
+}
+function sheetShopXApv(id) {
+  const o = allOps().find((x) => x.id === id);
+  if (!o) return;
+  if (o.type !== "shopx" || o.status !== "wait") return sheetTransfer(id);
+  if (!isMgr()) return toast("⏳ كيتسنى موافقة الإدارة");
+  openSheet("🔁 تحويل: " + LOC[o.ws] + " ← " + LOC[o.pos], `<div class="alert acc" style="cursor:default"><div class="lead"><span class="em">${LOCI[o.ws] || "🏪"}</span><div><b>${esc(o.by || "")} بغات تحول سلعة من ${esc(LOC[o.ws])} لـ${esc(LOC[o.pos])}</b><div class="muted">${dhm(o.ts)}${o.note ? " · 📝 " + esc(o.note) : ""}</div></div></div></div>
+   <div class="field"><span class="lbl">الكميات (تقدر تنقص)</span>${o.lines.map((l) => prow(l.item, "طلبات: " + fmt(l.qty) + " · فالمحل دابا: " + fmt(Math.max(0, stockOf(o.ws, l.item))), stepper("data-xq", l.item, l.qty, iunit(l.item)))).join("")}</div>
+   ${choice("xdec", "القرار", [{ v: "ok", l: "نوافق", i: "✅" }, { v: "no", l: "نرفض", i: "⛔" }], "ok", 2)}<div id="xwhy" hidden>${fld("xwhyi", "✍️ علاش رفضتي؟", '<input id="xwhyi" name="xwhyi" class="big-in" placeholder="مثلاً: خليه عندكم">')}</div>${errP}<button class="btn primary block" type="submit">✅ أكد القرار</button>`, async (f) => {
+    var _a;
+    const ok = f.xdec.value === "ok";
+    const t = Date.now();
+    if (!ok) {
+      busy(f, true);
+      try {
+        await db.doc("ops/" + o.id).update({ status: "rejected", apv: { st: "no", by: meName(), byId: me.id, ts: t, why: (((_a = f.xwhyi) == null ? void 0 : _a.value) || "").trim() } });
+        closeSheet();
+        toast("⛔ ترفض");
+      } catch (e) {
+        fail(f, e);
+      }
+      return;
+    }
+    const lines = $$("input[data-xq]", f).map((i) => {
+      const l0 = o.lines.find((x) => x.item === i.dataset.xq);
+      return __spreadProps(__spreadValues({}, l0), { qty: num(i.value) });
+    }).filter((l) => l.qty > 0);
+    if (!lines.length) return ferr('حتى منتوج ما فيه كمية. إلا ما بغيتيش، ختار "نرفض".');
+    const over = lines.filter((l) => l.qty > Math.max(0, stockOf(o.ws, l.item)) + 1e-9);
+    if (over.length && !confirm("⚠️ كتر من اللي كاين فالمخزون ديال " + LOC[o.ws] + ": " + over.map((l) => iname(l.item) + " (" + fmt(Math.max(0, stockOf(o.ws, l.item))) + ")").join("، ") + "\nنكملو؟")) return;
+    busy(f, true);
+    try {
+      const d = {};
+      lines.forEach((l) => d[l.item] = r2((d[l.item] || 0) - l.qty));
+      await moveStock(o.ws, d, null);
+      await db.doc("ops/" + o.id).update({ type: "transfer", status: "sent", lines, reqLines: o.lines, reqTs: o.ts, ts: t, noWsStock: true, apv: { st: "ok", by: meName(), byId: me.id, ts: t } });
+      closeSheet();
+      toast("✅ تقبل · خرجات من " + LOC[o.ws] + "، " + LOC[o.pos] + " غادي تأكد الاستلام");
+    } catch (e) {
+      fail(f, e);
+    }
+  }, (f) => {
+    f.addEventListener("click", (e) => {
+      if (e.target.closest('[data-name="xdec"]')) setTimeout(() => {
+        $("#xwhy", f).hidden = f.xdec.value !== "no";
+      }, 0);
+    });
+  });
 }
 function sheetSend(pre) {
   var _a, _b;
@@ -6443,7 +6543,7 @@ function sheetReceive(id) {
   });
 }
 function sheetTransfer(id, ov) {
-  var _a, _b;
+  var _a, _b, _c;
   const o = ov || getOp(id);
   if (!o) return;
   const rows = o.diff || o.lines.map((l) => ({ item: l.item, sent: l.qty }));
@@ -6451,9 +6551,9 @@ function sheetTransfer(id, ov) {
   openSheet(LOCI[o.ws] + " " + LOC[o.ws] + " ← " + LOC[o.pos], `<div class="head"><span class="muted">${dhm(o.ts)}</span>${stTag(o)}</div>
    <div>${rows.map((r) => prow(r.item, "تصيفط: " + fmt(r.sent) + (o.diff ? " · وصل: " + fmt(r.got) : ""), o.diff ? `<b class="num ${r.d < 0 ? "neg" : r.d > 0 ? "pos" : ""}">${r.d > 0 ? "+" : ""}${fmt(r.d)}</b>` : `<b class="num">${fmt(r.sent)}</b>`)).join("")}</div>
    ${o.hasDiff ? `<p class="err">⚠️ ${((_a = o.diff) == null ? void 0 : _a.some((x) => x.d)) ? "كاين فرق." : "كاين مشكل فالسلعة."} ${o.driver ? "السلعة دازت على يد " + esc(o.driver) + ". " : ""}شوف الصور والتوقيعات باش تعرف شكون المسؤول.</p>` : ""}
-   <ol class="steps"><li><span class="dot">${LOCI[o.ws]}</span><b>خرجات من ${esc(LOC[o.ws])}</b><div class="muted">${dhm(o.ts)} · ${esc(o.by)}</div><div class="media">${mediaBtns(o.photos, "صورة")}</div></li>
-   ${o.pos === "p2" ? `<li><span class="dot">🚚</span><b>خداها ${esc(o.driver)}</b><div class="media">${mediaBtns([o.driverSig], "التوقيع", "✍️")}</div></li>` : ""}
-   <li class="${o.recv ? "" : "todo"}"><span class="dot">${LOCI[o.pos]}</span><b>${o.recv ? "تستلمات فـ" + esc(LOC[o.pos]) + " · ⏱️ " + dur(trAge(o)) : "كتسنى الاستلام · ⏳ هادي " + dur(trAge(o))}</b>${trLate(o) ? '<div class="neg">⏰ متأخرة على ' + SEND_LATE_MIN / 60 + " سوايع</div>" : ""}${o.recv ? `<div class="muted">${dhm(o.recv.ts)} · ${esc(o.recv.by)}</div>${o.recv.issue ? `<div class="alert warn" style="cursor:default;margin:6px 0"><div><b>⚠️ ملاحظة البائعة</b><div>${esc(o.recv.note || "")}</div>${((_b = o.recv.issuePhotos) == null ? void 0 : _b.length) ? `<div class="media">${mediaBtns(o.recv.issuePhotos, "صورة المشكل", "📷")}</div>` : ""}</div></div>` : ""}<div class="media">${mediaBtns(o.recv.photos, "صورة")}${mediaBtns([o.recv.sig], "التوقيع", "✍️")}</div>` : ""}</li></ol>
+   <ol class="steps">${o.kind === "p2p" ? `<li><span class="dot">📨</span><b>طلبات التحويل</b><div class="muted">${o.reqTs ? dhm(o.reqTs) : ""} · ${esc(o.by)}${o.note ? " · 📝 " + esc(o.note) : ""}</div></li>` : ""}<li><span class="dot">${LOCI[o.ws]}</span><b>${o.kind === "p2p" ? "✅ وافقات الإدارة (" + esc(((_b = o.apv) == null ? void 0 : _b.by) || "") + ") وخرجات من " : "خرجات من "}${esc(LOC[o.ws])}</b><div class="muted">${dhm(o.ts)}${o.kind === "p2p" ? "" : " · " + esc(o.by)}</div><div class="media">${mediaBtns(o.photos, "صورة")}</div></li>
+   ${o.pos === "p2" && o.driver ? `<li><span class="dot">🚚</span><b>خداها ${esc(o.driver)}</b><div class="media">${mediaBtns([o.driverSig], "التوقيع", "✍️")}</div></li>` : ""}
+   <li class="${o.recv ? "" : "todo"}"><span class="dot">${LOCI[o.pos]}</span><b>${o.recv ? "تستلمات فـ" + esc(LOC[o.pos]) + " · ⏱️ " + dur(trAge(o)) : "كتسنى الاستلام · ⏳ هادي " + dur(trAge(o))}</b>${trLate(o) ? '<div class="neg">⏰ متأخرة على ' + SEND_LATE_MIN / 60 + " سوايع</div>" : ""}${o.recv ? `<div class="muted">${dhm(o.recv.ts)} · ${esc(o.recv.by)}</div>${o.recv.issue ? `<div class="alert warn" style="cursor:default;margin:6px 0"><div><b>⚠️ ملاحظة البائعة</b><div>${esc(o.recv.note || "")}</div>${((_c = o.recv.issuePhotos) == null ? void 0 : _c.length) ? `<div class="media">${mediaBtns(o.recv.issuePhotos, "صورة المشكل", "📷")}</div>` : ""}</div></div>` : ""}<div class="media">${mediaBtns(o.recv.photos, "صورة")}${mediaBtns([o.recv.sig], "التوقيع", "✍️")}</div>` : ""}</li></ol>
    ${canRecv ? `<button class="btn primary block" type="button" data-act="receive" data-id="${o.id}">📦 استلام هاد السلعة</button>` : ""}`);
 }
 const DENOMS = [["c", 0.05, "ريال"], ["c", 0.1, "2 د ريال"], ["c", 0.2, "4 د ريال"], ["c", 0.5, "10 د ريال"], ["c", 1, "درهم"], ["c", 2, "2 دراهم"], ["c", 5, "5 دراهم"], ["c", 10, "10 دراهم"], ["n", 20, "20 درهم"], ["n", 25, "25 درهم"], ["n", 50, "50 درهم"], ["n", 100, "100 درهم"], ["n", 200, "200 درهم"]];
@@ -6765,8 +6865,8 @@ const posRoleOf = (u) => (u == null ? void 0 : u.posRole) === "v" ? "v" : "c";
 const vendOnly = () => (me == null ? void 0 : me.role) === "seller" && !!openShift(me.loc) && posMode(me.loc) === "v";
 const vendRole = () => (me == null ? void 0 : me.role) === "seller" && posRoleOf(me) === "v";
 const canRcvAt = (p) => isMgr() || (me == null ? void 0 : me.role) === "seller" && (openShift(p) ? posMode(p) === "c" : posRoleOf(me) === "c");
-const VO_V = /* @__PURE__ */ new Set(["bonedit", "add", "cdel", "cclear", "cstep", "cart", "cust", "custclear", "fs", "logout", "logoutq", "chpin", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "mytasks", "disp", "pbtog", "appquit", "fsoff", "helpconf", "tempin", "vitshot", "myplan", "neworder", "order", "ofilter", "media", "ocancel", "oslip", "transfer", "receive", "rcvlist", "tasting", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser", "pushon", "vld"]);
-const VO_OK = /* @__PURE__ */ new Set(["bonedit", "retnew", "retopen", "add", "cdel", "cclear", "cart", "cust", "custclear", "wawel", "devices", "fs", "logout", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "myplan", "mytasks", "disp", "pbtog", "appquit", "fsoff", "afbnew", "afbopen", "afba", "afbf", "refillreq", "tempin", "vitshot", "helpconf", "order", "ofilter", "neworder", "ost", "oadv", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser"]);
+const VO_V = /* @__PURE__ */ new Set(["shopx", "shopxapv", "bonedit", "add", "cdel", "cclear", "cstep", "cart", "cust", "custclear", "fs", "logout", "logoutq", "chpin", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "mytasks", "disp", "pbtog", "appquit", "fsoff", "helpconf", "tempin", "vitshot", "myplan", "neworder", "order", "ofilter", "media", "ocancel", "oslip", "transfer", "receive", "rcvlist", "tasting", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser", "pushon", "vld"]);
+const VO_OK = /* @__PURE__ */ new Set(["shopx", "bonedit", "retnew", "retopen", "add", "cdel", "cclear", "cart", "cust", "custclear", "wawel", "devices", "fs", "logout", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "myplan", "mytasks", "disp", "pbtog", "appquit", "fsoff", "afbnew", "afbopen", "afba", "afbf", "refillreq", "tempin", "vitshot", "helpconf", "order", "ofilter", "neworder", "ost", "oadv", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser"]);
 const posMode = (p) => {
   const sh = openShift(p);
   if (!sh || !me) return "c";
@@ -21460,6 +21560,8 @@ const ACT = {
     }
   },
   vld: (el) => sheetVld(el.dataset.id),
+  shopx: () => sheetShopX(),
+  shopxapv: (el) => sheetShopXApv(el.dataset.id),
   pushon: () => pushSub(true),
   ochef: (el) => sheetOrdChef(el.dataset.id, el.dataset.w, el.dataset.d),
   oprice: (el) => sheetOrdPrice(el.dataset.id),
