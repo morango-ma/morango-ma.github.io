@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128205759" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128210003" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3687,6 +3687,25 @@ const dplSlots = (v) => {
   return Object.keys(v.lines || {}).map((id) => ({ item: id, t: (v.times || {})[id] || "", q: __spreadValues({}, v.lines[id]) }));
 };
 const DPL_SLOTS = { w5: ["06:30", "11:00", "15:00"], w1: ["10:00"], w3: ["10:00"], w6: ["06:30", "09:00", "11:00", "13:00", "15:00"], w7: ["10:00"] };
+function dplNextWire(f) {
+  f.addEventListener("keydown", (e) => {
+    var _a, _b;
+    const x = e.target;
+    if (e.key !== "Enter" || !((_a = x.matches) == null ? void 0 : _a.call(x, "[data-pi]"))) return;
+    e.preventDefault();
+    const L = $$("[data-pi]", f).filter((i) => {
+      var _a2;
+      return i.offsetParent !== null && !((_a2 = i.closest("tr")) == null ? void 0 : _a2.hidden);
+    });
+    const k = L.indexOf(x);
+    const n = L[k + 1];
+    if (n) {
+      n.focus();
+      (_b = n.select) == null ? void 0 : _b.call(n);
+      n.scrollIntoView({ block: "nearest" });
+    } else x.blur();
+  });
+}
 function sheetDplEditFixed(w) {
   const P = dplState(), d = P.d;
   const T = DPL_SLOTS[w];
@@ -3722,7 +3741,7 @@ function sheetDplEditFixed(w) {
   const sh = (x) => esc(x.name.split(" (")[0]);
   const body = cats.map((c) => `<tr class="dplg"><td colspan="${T.length * POS.length + 2}" style="font-weight:800;color:#c8102e;padding-top:8px">${esc(String(c).replace(/\s*\(.*\)\s*$/, ""))}</td></tr>${rows.filter((i) => (i.cat || "أخرى") === c).map((i) => {
     var _a, _b;
-    return `<tr class="dplr" data-id="${i.id}" data-nm="${esc(sNorm(i.name + " " + (i.fr || "")))}"><td style="font-size:.85rem;max-width:170px">${ico(i.id)} ${esc(i.name.split(" (")[0])}${((_a = RT[i.id]) == null ? void 0 : _a.rs) ? `<div style="font-size:.75rem;color:#2e7d32;font-weight:700">↩️ ${fmt(RT[i.id].rs)} غادي يتعاود يتباع</div>` : ""}${((_b = RT[i.id]) == null ? void 0 : _b.wt) ? `<div class="muted" style="font-size:.75rem">↩️ ${fmt(RT[i.id].wt)} رجعو · كيتسناو القرار</div>` : ""}<div style="font-size:.7rem">${POS.map((p) => `<span style="white-space:nowrap">${sh(p)}: <span data-h="${i.id}|${p.id}">–</span></span>`).join(" · ")}</div></td>${T.map((t, k) => POS.map((p) => `<td class="dsl" data-k="${k}" style="vertical-align:top"><input data-pi="${i.id}" data-pp="${p.id}" data-slot="${k}" inputmode="decimal" value="${((Q[i.id] || {})[k] || {})[p.id] ? fmt(Q[i.id][k][p.id]) : ""}" style="${cellS}"></td>`).join("")).join("")}<td class="num" data-pt style="text-align:center;font-weight:800"></td></tr>`;
+    return `<tr class="dplr" data-id="${i.id}" data-nm="${esc(sNorm(i.name + " " + (i.fr || "")))}"><td style="font-size:.85rem;max-width:170px">${ico(i.id)} ${esc(i.name.split(" (")[0])}${((_a = RT[i.id]) == null ? void 0 : _a.rs) ? `<div style="font-size:.75rem;color:#2e7d32;font-weight:700">↩️ ${fmt(RT[i.id].rs)} غادي يتعاود يتباع</div>` : ""}${((_b = RT[i.id]) == null ? void 0 : _b.wt) ? `<div class="muted" style="font-size:.75rem">↩️ ${fmt(RT[i.id].wt)} رجعو · كيتسناو القرار</div>` : ""}<div style="font-size:.7rem">${POS.map((p) => `<span style="white-space:nowrap">${sh(p)}: <span data-h="${i.id}|${p.id}">–</span></span>`).join(" · ")}</div></td>${T.map((t, k) => POS.map((p) => `<td class="dsl" data-k="${k}" style="vertical-align:top"><input data-pi="${i.id}" data-pp="${p.id}" data-slot="${k}" inputmode="decimal" enterkeyhint="next" value="${((Q[i.id] || {})[k] || {})[p.id] ? fmt(Q[i.id][k][p.id]) : ""}" style="${cellS}"></td>`).join("")).join("")}<td class="num" data-pt style="text-align:center;font-weight:800"></td></tr>`;
   }).join("")}`).join("");
   const W = WS.find((x) => x.id === w) || {};
   openSheet(`📋 برنامج ${W.i || ""} ${esc((W.name || w).split(" (")[0])} · ${d}`, `<input class="big-in" id="dpls" type="search" placeholder="🔍 قلب على منتوج…" autocomplete="off">
@@ -3797,6 +3816,7 @@ function sheetDplEditFixed(w) {
     showK();
     tot();
     dplHistPaint(f, d, w);
+    dplNextWire(f);
     f.addEventListener("click", (e) => {
       const b = e.target.closest("[data-dk]");
       if (b) {
@@ -3874,7 +3894,7 @@ function sheetDplEdit(w) {
   const cellS = "width:70px;height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;text-align:center;font:inherit;font-weight:700";
   const rowH = (i, s, first) => {
     var _a, _b;
-    return `<tr class="dplr${first ? "" : " dplx"}" data-id="${i.id}" data-nm="${esc(sNorm(i.name + " " + (i.fr || "")))}"><td style="font-size:.85rem;max-width:170px">${first ? `${ico(i.id)} ${esc(i.name.split(" (")[0])}${((_a = RT[i.id]) == null ? void 0 : _a.rs) ? `<div style="font-size:.75rem;color:#2e7d32;font-weight:700">↩️ ${fmt(RT[i.id].rs)} غادي يتعاود يتباع</div>` : ""}${((_b = RT[i.id]) == null ? void 0 : _b.wt) ? `<div class="muted" style="font-size:.75rem">↩️ ${fmt(RT[i.id].wt)} رجعو · كيتسناو القرار</div>` : ""}<div><button type="button" class="link" data-dpladd="${i.id}" style="font-size:.78rem">➕ مرة أخرى فالنهار</button></div>` : `<span class="muted">↳ ${esc(i.name.split(" (")[0])}</span> <button type="button" class="link neg" data-dpldel style="font-size:.78rem">✕</button>`}</td><td style="vertical-align:top"><input type="time" data-ti="${i.id}" value="${(s == null ? void 0 : s.t) || ""}" style="${cellS};width:92px;font-size:.85rem"></td>${POS.map((p) => `<td style="vertical-align:top"><input data-pi="${i.id}" data-pp="${p.id}" inputmode="decimal" value="${((s == null ? void 0 : s.q) || {})[p.id] ? fmt(s.q[p.id]) : ""}" style="${cellS}">${first ? `<div data-h="${i.id}|${p.id}" style="font-size:.7rem;text-align:center;white-space:nowrap;margin-top:1px"></div>` : ""}</td>`).join("")}<td class="num" data-pt style="text-align:center;font-weight:800"></td></tr>`;
+    return `<tr class="dplr${first ? "" : " dplx"}" data-id="${i.id}" data-nm="${esc(sNorm(i.name + " " + (i.fr || "")))}"><td style="font-size:.85rem;max-width:170px">${first ? `${ico(i.id)} ${esc(i.name.split(" (")[0])}${((_a = RT[i.id]) == null ? void 0 : _a.rs) ? `<div style="font-size:.75rem;color:#2e7d32;font-weight:700">↩️ ${fmt(RT[i.id].rs)} غادي يتعاود يتباع</div>` : ""}${((_b = RT[i.id]) == null ? void 0 : _b.wt) ? `<div class="muted" style="font-size:.75rem">↩️ ${fmt(RT[i.id].wt)} رجعو · كيتسناو القرار</div>` : ""}<div><button type="button" class="link" data-dpladd="${i.id}" style="font-size:.78rem">➕ مرة أخرى فالنهار</button></div>` : `<span class="muted">↳ ${esc(i.name.split(" (")[0])}</span> <button type="button" class="link neg" data-dpldel style="font-size:.78rem">✕</button>`}</td><td style="vertical-align:top"><input type="time" data-ti="${i.id}" value="${(s == null ? void 0 : s.t) || ""}" style="${cellS};width:92px;font-size:.85rem"></td>${POS.map((p) => `<td style="vertical-align:top"><input data-pi="${i.id}" data-pp="${p.id}" inputmode="decimal" enterkeyhint="next" value="${((s == null ? void 0 : s.q) || {})[p.id] ? fmt(s.q[p.id]) : ""}" style="${cellS}">${first ? `<div data-h="${i.id}|${p.id}" style="font-size:.7rem;text-align:center;white-space:nowrap;margin-top:1px"></div>` : ""}</td>`).join("")}<td class="num" data-pt style="text-align:center;font-weight:800"></td></tr>`;
   };
   const itemRows = (i) => {
     const a = SL[i.id] || [];
@@ -3949,6 +3969,7 @@ function sheetDplEdit(w) {
     };
     tot();
     dplHistPaint(f, d, w);
+    dplNextWire(f);
     const byId = (id) => S.items[id];
     const addSlot = (id, s) => {
       const rs = $$(`.dplr[data-id="${id}"]`, f);
