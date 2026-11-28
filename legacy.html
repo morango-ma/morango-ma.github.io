@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128204203" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128205759" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3630,7 +3630,7 @@ function dplHistPaint(f, d, w) {
         el.textContent = "";
         return;
       }
-      x.placeholder = s2.sug ? String(s2.sug) : "";
+      if (x.dataset.slot == null) x.placeholder = s2.sug ? String(s2.sug) : "";
       el.innerHTML = (s2.avg || s2.outs.length ? `<span title="المعدل · أكبر نهار">📊 ${fmt(r2(s2.avg))}${s2.mx > s2.avg ? " · ↑" + fmt(s2.mx) : ""}</span>` : '<span class="muted">0</span>') + (s2.outs.length ? ' <span style="color:#c62828" title="سالا">🔴</span>' : "");
     });
     const nDays = POS.map((p) => (H.days[p.id] || /* @__PURE__ */ new Set()).size);
@@ -3664,9 +3664,10 @@ function dplHistPaint(f, d, w) {
         $$("[data-pi]", f).forEach((x) => {
           if (num(x.value) > 0) has[x.dataset.pi + "|" + x.dataset.pp] = 1;
         });
-        $$(".dplr:not(.dplx) [data-pi]", f).forEach((x) => {
+        $$(".dplr:not(.dplx) [data-pi]" + (f.__sel || ""), f).forEach((x) => {
           const s2 = st[x.dataset.pi + "|" + x.dataset.pp];
           if (!has[x.dataset.pi + "|" + x.dataset.pp] && (s2 == null ? void 0 : s2.sug) > 0) {
+            has[x.dataset.pi + "|" + x.dataset.pp] = 1;
             x.value = s2.sug;
             n++;
             x.dispatchEvent(new Event("input", { bubbles: true }));
@@ -3685,7 +3686,177 @@ const dplSlots = (v) => {
   if (Array.isArray(v.slots)) return v.slots.filter((s) => s && s.item);
   return Object.keys(v.lines || {}).map((id) => ({ item: id, t: (v.times || {})[id] || "", q: __spreadValues({}, v.lines[id]) }));
 };
+const DPL_SLOTS = { w5: ["06:30", "11:00", "15:00"], w1: ["10:00"], w3: ["10:00"], w6: ["06:30", "09:00", "11:00", "13:00", "15:00"], w7: ["10:00"] };
+function sheetDplEditFixed(w) {
+  const P = dplState(), d = P.d;
+  const T = DPL_SLOTS[w];
+  const C0 = (P.cache[d] || {})[w] || {};
+  const RT = dplRet(d, w);
+  const near = (t) => {
+    if (!t) return 0;
+    let b = 0, bd = 1e9;
+    const m = (x) => +x.slice(0, 2) * 60 + +x.slice(3, 5);
+    T.forEach((x, k) => {
+      const dd = Math.abs(m(x) - m(t));
+      if (dd < bd) {
+        bd = dd;
+        b = k;
+      }
+    });
+    return b;
+  };
+  const Q = {};
+  dplSlots(C0).forEach((x) => {
+    const k = near(x.t);
+    const a = (Q[x.item] = Q[x.item] || {})[k] = (Q[x.item] || {})[k] || {};
+    for (const pp in x.q || {}) a[pp] = r2((a[pp] || 0) + (+x.q[pp] || 0));
+  });
+  const rows = itemsArr().filter((i) => i.kind === "final" && i.ws === w && i.active !== false && !i.archived && !i.bundle);
+  const order = catsOf(w);
+  const cats = [...new Set(rows.map((i) => i.cat || "أخرى"))].sort((a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
+  });
+  const cellS = "width:64px;height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;text-align:center;font:inherit;font-weight:700";
+  const multi = T.length > 1;
+  const sh = (x) => esc(x.name.split(" (")[0]);
+  const body = cats.map((c) => `<tr class="dplg"><td colspan="${T.length * POS.length + 2}" style="font-weight:800;color:#c8102e;padding-top:8px">${esc(String(c).replace(/\s*\(.*\)\s*$/, ""))}</td></tr>${rows.filter((i) => (i.cat || "أخرى") === c).map((i) => {
+    var _a, _b;
+    return `<tr class="dplr" data-id="${i.id}" data-nm="${esc(sNorm(i.name + " " + (i.fr || "")))}"><td style="font-size:.85rem;max-width:170px">${ico(i.id)} ${esc(i.name.split(" (")[0])}${((_a = RT[i.id]) == null ? void 0 : _a.rs) ? `<div style="font-size:.75rem;color:#2e7d32;font-weight:700">↩️ ${fmt(RT[i.id].rs)} غادي يتعاود يتباع</div>` : ""}${((_b = RT[i.id]) == null ? void 0 : _b.wt) ? `<div class="muted" style="font-size:.75rem">↩️ ${fmt(RT[i.id].wt)} رجعو · كيتسناو القرار</div>` : ""}<div style="font-size:.7rem">${POS.map((p) => `<span style="white-space:nowrap">${sh(p)}: <span data-h="${i.id}|${p.id}">–</span></span>`).join(" · ")}</div></td>${T.map((t, k) => POS.map((p) => `<td class="dsl" data-k="${k}" style="vertical-align:top"><input data-pi="${i.id}" data-pp="${p.id}" data-slot="${k}" inputmode="decimal" value="${((Q[i.id] || {})[k] || {})[p.id] ? fmt(Q[i.id][k][p.id]) : ""}" style="${cellS}"></td>`).join("")).join("")}<td class="num" data-pt style="text-align:center;font-weight:800"></td></tr>`;
+  }).join("")}`).join("");
+  const W = WS.find((x) => x.id === w) || {};
+  openSheet(`📋 برنامج ${W.i || ""} ${esc((W.name || w).split(" (")[0])} · ${d}`, `<input class="big-in" id="dpls" type="search" placeholder="🔍 قلب على منتوج…" autocomplete="off">
+   ${(() => {
+    const e = Object.entries(RT);
+    if (!e.length) return "";
+    const rs = e.filter(([, a]) => a.rs), wt = e.filter(([, a]) => a.wt);
+    return `<div class="alert ${rs.length ? "good" : "warn"}" style="cursor:default"><div class="lead"><span class="em">↩️</span><div><b>الريتور ديال ${shiftDay(d, -1)}</b>${rs.length ? `<div style="margin-top:4px">🛍️ <b>تقرر يتعاود يتباع:</b> ${rs.map(([id, a]) => esc(iname(id).split(" (")[0]) + " <b>×" + fmt(a.rs) + "</b>").join(" · ")}</div><div class="muted" style="font-size:.8rem">نقص هادشي من الكمية اللي غادي تخرج من الأتولي.</div>` : ""}${wt.length ? `<div class="muted" style="margin-top:4px">⏳ كيتسناو القرار: ${wt.map(([id, a]) => esc(iname(id).split(" (")[0]) + " ×" + fmt(a.wt)).join(" · ")}</div>` : ""}</div></div></div>`;
+  })()}
+   <div id="dplobs"></div>
+   ${multi ? `<div class="chips sendchips" id="dpltabs"><style>#dpltabs .chip.on{background:#c8102e;color:#fff;border-color:transparent}</style>${T.map((t, k) => `<button type="button" class="chip${k === 0 ? " on" : ""}" data-dk="${k}">⏰ ${t} <small data-dkt="${k}"></small></button>`).join("")}<button type="button" class="chip" data-dk="all">📋 كلشي</button></div>` : `<p class="muted" style="margin:0">⏰ الخرجة ديال ${T[0]}</p>`}
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" id="dplcopy">📋 نسخ من البارح</button><button type="button" class="btn small" id="dplclr">🧹 مسح الكل</button></div>
+   <div style="overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;padding:4px"><table style="border-collapse:separate;border-spacing:4px;width:100%"><thead>${multi ? `<tr><th></th>${T.map((t, k) => `<th class="dsl" data-k="${k}" colspan="${POS.length}" style="background:rgba(200,16,46,.08);border-radius:6px">⏰ ${t}</th>`).join("")}<th></th></tr>` : ""}<tr><th style="text-align:start">المنتوج</th>${T.map((t, k) => POS.map((p) => `<th class="dsl" data-k="${k}">${sh(p)}</th>`).join("")).join("")}<th>المجموع فالنهار</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td><b>المجموع</b></td>${T.map((t, k) => POS.map((p) => `<td class="num dsl" data-k="${k}" data-ptp="${k}|${p.id}" style="text-align:center;font-weight:800"></td>`).join("")).join("")}<td class="num" id="dplgt" style="text-align:center;font-weight:800"></td></tr></tfoot></table></div>
+   ${errP}<button class="btn primary block" type="submit">✅ حفظ البرنامج</button>`, async (f) => {
+    const slots = [];
+    $$(".dplr", f).forEach((r) => T.forEach((t, k) => {
+      const q = {};
+      let any = 0;
+      r.querySelectorAll(`[data-pi][data-slot="${k}"]`).forEach((x) => {
+        const v = num(x.value) || 0;
+        if (v > 0) {
+          q[x.dataset.pp] = v;
+          any = 1;
+        }
+      });
+      if (any) slots.push({ item: r.dataset.id, t, q });
+    }));
+    const lines = {}, times = {};
+    slots.forEach((x) => {
+      const L = lines[x.item] = lines[x.item] || {};
+      for (const pp in x.q) L[pp] = r2((L[pp] || 0) + x.q[pp]);
+      if (!times[x.item] || x.t < times[x.item]) times[x.item] = x.t;
+    });
+    busy(f, true);
+    try {
+      const doc = { date: d, ws: w, lines, times, slots, time: T[0], fixed: T, by: meName(), byId: me.id, ts: Date.now() };
+      await db.doc("dayplan/" + d + "_" + w).set(doc);
+      (P.cache[d] = P.cache[d] || {})[w] = doc;
+      closeSheet();
+      toast("📋 البرنامج تسجل");
+      render();
+    } catch (e) {
+      fail(f, e);
+    }
+  }, (f) => {
+    let cur = multi ? "0" : "all";
+    const showK = () => {
+      $$(".dsl", f).forEach((c) => c.style.display = cur === "all" || c.dataset.k === cur ? "" : "none");
+      f.__sel = cur === "all" ? "" : `[data-slot="${cur}"]`;
+      $$("[data-dk]", f).forEach((b) => b.classList.toggle("on", b.dataset.dk === cur));
+    };
+    const tot = () => {
+      let g = 0;
+      const tp = {}, tk = {};
+      $$(".dplr", f).forEach((r) => {
+        let t = 0;
+        r.querySelectorAll("[data-pi]").forEach((x) => {
+          const q = num(x.value) || 0;
+          t += q;
+          const kk = x.dataset.slot + "|" + x.dataset.pp;
+          tp[kk] = (tp[kk] || 0) + q;
+          tk[x.dataset.slot] = (tk[x.dataset.slot] || 0) + q;
+        });
+        r.querySelector("[data-pt]").textContent = t ? fmt(t) : "";
+        g += t;
+      });
+      $$("[data-ptp]", f).forEach((c) => c.textContent = fmt(tp[c.dataset.ptp] || 0));
+      $$("[data-dkt]", f).forEach((c) => c.textContent = tk[c.dataset.dkt] ? "(" + fmt(tk[c.dataset.dkt]) + ")" : "");
+      $("#dplgt", f).textContent = fmt(g);
+      f.__obs && f.__obs();
+    };
+    showK();
+    tot();
+    dplHistPaint(f, d, w);
+    f.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-dk]");
+      if (b) {
+        cur = b.dataset.dk;
+        showK();
+      }
+    });
+    f.addEventListener("input", (e) => {
+      if (e.target.dataset.pi) tot();
+      if (e.target.id === "dpls") {
+        const q = sNorm(e.target.value).trim();
+        $$(".dplr", f).forEach((r) => r.hidden = !!q && !q.split(/\s+/).every((x) => r.dataset.nm.includes(x)));
+        $$(".dplg", f).forEach((g) => {
+          let n = g.nextElementSibling, any = false;
+          while (n && n.classList.contains("dplr")) {
+            if (!n.hidden) any = true;
+            n = n.nextElementSibling;
+          }
+          g.hidden = !any;
+        });
+      }
+    });
+    $("#dplclr", f).onclick = () => {
+      $$("[data-pi]", f).forEach((x) => x.value = "");
+      tot();
+    };
+    $("#dplcopy", f).onclick = async () => {
+      const y = shiftDay(d, -1);
+      const m = P.cache[y] || await (async () => {
+        const q = await db.collection("dayplan").where("date", "==", y).get();
+        const o = {};
+        q.docs.forEach((x) => {
+          const v = x.data();
+          if (v && v.ws) o[v.ws] = v;
+        });
+        P.cache[y] = o;
+        return o;
+      })();
+      const Y = dplSlots(m[w]);
+      if (!Y.length) return toast("ما كاين حتى برنامج البارح لهاد الورشة", true);
+      $$("[data-pi]", f).forEach((x) => x.value = "");
+      const A = {};
+      Y.forEach((x) => {
+        const k = near(x.t);
+        for (const pp in x.q || {}) {
+          const kk = x.item + "|" + k + "|" + pp;
+          A[kk] = r2((A[kk] || 0) + (+x.q[pp] || 0));
+        }
+      });
+      $$("[data-pi]", f).forEach((x) => {
+        const v = A[x.dataset.pi + "|" + x.dataset.slot + "|" + x.dataset.pp];
+        if (v) x.value = fmt(v);
+      });
+      tot();
+      toast("📋 تنسخ البرنامج ديال " + y);
+    };
+  });
+}
 function sheetDplEdit(w) {
+  if (DPL_SLOTS[w] && dplCan(w)) return sheetDplEditFixed(w);
   const P = dplState(), d = P.d;
   if (!dplCan(w)) return toast("🔒 ما عندكش الحق", true);
   const C0 = (P.cache[d] || {})[w] || {};
