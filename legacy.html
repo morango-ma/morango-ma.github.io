@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128214358" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128230244" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3426,9 +3426,11 @@ const dplSent = (d) => {
   }));
   return m;
 };
-function dplPdfHtml(d, w) {
+function dplPdfHtml(d, w, only) {
   const C = (dplState().cache[d] || {})[w];
-  const SL = dplSlots(C).filter((x) => S.items[x.item] && POS.some((p) => (+(x.q || {})[p.id] || 0) > 0)).sort((a, b) => (a.t || "99").localeCompare(b.t || "99") || iname(a.item).localeCompare(iname(b.item)));
+  const SL0 = dplSlots(C).filter((x) => S.items[x.item] && POS.some((p) => (+(x.q || {})[p.id] || 0) > 0));
+  const firstT = SL0.map((x) => x.t || "").sort()[0];
+  const SL = SL0.filter((x) => !only || x.t === only).sort((a, b) => (a.t || "99").localeCompare(b.t || "99") || iname(a.item).localeCompare(iname(b.item)));
   if (!SL.length) return "";
   const W = WS.find((x) => x.id === w) || {};
   const wd = (/* @__PURE__ */ new Date(d + "T12:00:00")).toLocaleDateString("ar-MA", { weekday: "long" });
@@ -3457,7 +3459,7 @@ function dplPdfHtml(d, w) {
     const s = POS.reduce((a, p) => a + (+(x.q || {})[p.id] || 0), 0);
     return `<tr><td class="n" style="width:70px"><b>${esc(x.t || "—")}</b></td><td><b>${nm(x.item)}</b>${fr(x.item) ? ' <span style="color:#6d4c55">· ' + fr(x.item) + "</span>" : ""}${cnt[x.item] > 1 ? ` <span style="color:#c8102e">(${k[x.item]}/${cnt[x.item]})</span>` : ""}</td>${POS.map((p) => `<td class="n" style="width:80px"><b>${+(x.q || {})[p.id] || 0 ? fmt(x.q[p.id]) : "–"}</b></td>`).join("")}<td class="n" style="width:70px"><b>${fmt(s)}</b></td><td class="n" style="width:40px">☐</td></tr>`;
   }).join("");
-  const RT = dplRet(d, w);
+  const RT = !only || only === firstT ? dplRet(d, w) : {};
   const ids = [.../* @__PURE__ */ new Set([...Object.keys(tot), ...Object.keys(RT).filter((id) => S.items[id])])].sort((a, b) => iname(a).localeCompare(iname(b)));
   const G = POS.reduce((a, p) => a + (tp[p.id] || 0), 0);
   const prod = ids.map((id) => {
@@ -3490,14 +3492,21 @@ function dplPdfHtml(d, w) {
   const trayH = Object.keys(TBn).length ? `<h2 style="font-size:16px;margin:14px 0 4px">🟫 اللاطات (60×40) حسب العجين · مع المعمرين</h2><table><thead><tr><th>العجين · Base</th><th>القطع</th><th>اللاطات</th></tr></thead><tbody>${Object.entries(TBn).sort((a, b) => b[1] - a[1]).map(([b, q]) => `<tr><td><b>${nm(b)}</b></td><td class="n">${fmt(r2(q))}</td><td class="n"><b>${fmt(r2(q / trayOf(b)))}</b>${Math.ceil(q / trayOf(b) - 1e-9) * trayOf(b) - q > 0.01 ? ` <span style="color:#b26a00;font-size:11px">(+${fmt(r2(Math.ceil(q / trayOf(b) - 1e-9) * trayOf(b) - q))} = ${Math.ceil(q / trayOf(b) - 1e-9)})</span>` : ""}</td></tr>`).join("")}<tr><td><b>المجموع</b></td><td></td><td class="n"><b>${fmt(r2(trT(TBn)))}</b></td></tr></tbody></table><div class="meta">⏰ حسب الخرجة: ${Object.entries(TBs).sort((a, b) => a[0].localeCompare(b[0])).map(([t, m]) => esc(t || "—") + " → <b>" + fmt(r2(trT(m))) + "</b> لاطا").join(" · ")}</div>` : "";
   const ph = POS.map((p) => `<th>${esc(p.name.split(" (")[0])}</th>`).join("");
   return `<div class="fp"><div class="hd"><div class="lg">${MLOGO}<div><div class="wm">MORANGO</div><div class="ws">مورانڭو</div></div></div><div class="hr"><div class="ft">PROGRAMME D'ENVOI</div><div class="dt">${esc(wd)} ${d.split("-").reverse().join("/")}</div></div></div>
-   <h1 style="font-size:20px">📋 برنامج الإرسال · ${W.i || ""} ${esc((W.name || w).split(" (")[0])}</h1>
+   <h1 style="font-size:20px">📋 برنامج الإرسال · ${W.i || ""} ${esc((W.name || w).split(" (")[0])}${only ? ` · <span style="color:#c8102e">⏰ ${esc(only)}</span>` : ""}</h1>
    <div class="meta">✍️ ${esc(C.by || "")} · ${C.ts ? dhm(C.ts) : ""} · ${SL.length} خرجة · المجموع ${fmt(G)}</div>
    <h2 style="font-size:16px;margin:12px 0 4px">⏰ الخرجات حسب الوقت</h2>
    <table><thead><tr><th>⏰</th><th>المنتوج · Produit</th>${ph}<th>المجموع</th><th>✓</th></tr></thead><tbody>${rows}<tr><td></td><td><b>المجموع</b></td>${POS.map((p) => `<td class="n"><b>${fmt(tp[p.id] || 0)}</b></td>`).join("")}<td class="n"><b>${fmt(G)}</b></td><td></td></tr></tbody></table>
-   <h2 style="font-size:16px;margin:14px 0 4px">🧁 شنو خاص يتوجد (المجموع لكل منتوج)</h2>
-   <div class="meta" style="border:1.5px solid #c8102e;border-radius:8px;padding:6px 10px;margin:4px 0 8px;color:#3b0d18">↩️ <b>قبل ما تبدا: شوف الريتور ديال ${shiftDay(d, -1).split("-").reverse().join("/")} اللي عندك.</b> اللي مازال صالح وتقرر يتعاود يتباع، نقصو من الكمية وصيفطو هو الأول.${hasRet ? "" : " (ما كاين حتى ريتور مسجل لهاد الورشة.)"} ⏳ = ريتور مازال كيتسنى القرار: شوفو وقرر قبل ما توجد.</div>
+   <h2 style="font-size:16px;margin:14px 0 4px">🧁 شنو خاص يتوجد${only ? " للخرجة ديال " + esc(only) : " (المجموع لكل منتوج)"}</h2>
+   <div class="meta" style="border:1.5px solid #c8102e;border-radius:8px;padding:6px 10px;margin:4px 0 8px;color:#3b0d18">${only && only !== firstT ? "↩️ الريتور تحسب فالخرجة الأولى (" + esc(firstT) + ').</div><div style="display:none">' : ""}↩️ <b>قبل ما تبدا: شوف الريتور ديال ${shiftDay(d, -1).split("-").reverse().join("/")} اللي عندك.</b> اللي مازال صالح وتقرر يتعاود يتباع، نقصو من الكمية وصيفطو هو الأول.${hasRet ? "" : " (ما كاين حتى ريتور مسجل لهاد الورشة.)"} ⏳ = ريتور مازال كيتسنى القرار: شوفو وقرر قبل ما توجد.</div>
    <table><thead><tr><th>المنتوج · Produit</th>${ph}<th>المجموع</th><th>↩️ ريتور صالح</th><th>🧁 خاص يتوجد</th></tr></thead><tbody>${prod}</tbody></table>
    ${trayH}<div class="sg"><div>✍️ الشاف · Chef : ........................</div><div>✍️ الإدارة : ........................</div></div></div>`;
+}
+function dplPdfSlot(w, t) {
+  var _a;
+  const P = dplState(), d = P.d;
+  const h = dplPdfHtml(d, w, t);
+  if (!h) return toast("ما كاين والو فهاد الخرجة", true);
+  pagesPdf([h], "programme-" + fslug((((_a = WS.find((x) => x.id === w)) == null ? void 0 : _a.name) || w).split(" (")[0]) + "-" + d + "-" + t.replace(":", "h") + ".pdf");
 }
 function dplPdf(w) {
   var _a;
@@ -3546,7 +3555,8 @@ function vDayPlan() {
     });
     const list = ent.filter((x) => POS.some((p) => (+(x.q || {})[p.id] || 0) > 0 || (+(x.sq || {})[p.id] || 0) > 0)).sort((a, b) => (a.t || "99").localeCompare(b.t || "99") || iname(a.item).localeCompare(iname(b.item)));
     const can = dplCan(w.id);
-    const btn = (SLs.length ? `<button class="btn small" data-act="dplpdf" data-id="${w.id}">📄 PDF</button> ` : "") + (can ? `<button class="btn small" data-act="dpledit" data-id="${w.id}">${SLs.length ? "✏️ بدل" : "➕ عمر"} البرنامج</button>` : "");
+    const sTimes = [...new Set(SLs.filter((x) => POS.some((p) => (+(x.q || {})[p.id] || 0) > 0)).map((x) => x.t || ""))].filter(Boolean).sort();
+    const btn = (SLs.length ? `<button class="btn small" data-act="dplpdf" data-id="${w.id}">📄 PDF${sTimes.length > 1 ? " النهار كامل" : ""}</button> ${sTimes.length > 1 ? sTimes.map((t) => `<button class="btn small" data-act="dplpdfs" data-id="${w.id}" data-t="${t}">📄 ${t}</button> `).join("") : ""}` : "") + (can ? `<button class="btn small" data-act="dpledit" data-id="${w.id}">${SLs.length ? "✏️ بدل" : "➕ عمر"} البرنامج</button>` : "");
     if (!list.length) return `<section class="card"><div class="head"><h2>${w.i} ${esc(w.name.split(" (")[0])}</h2>${btn}</div><p class="muted">ما كاين حتى برنامج لهاد النهار.</p></section>`;
     let tp = {}, ts = {};
     const cell = (pq, sq) => {
@@ -21322,6 +21332,7 @@ const ACT = {
   },
   dpledit: (el) => sheetDplEdit(el.dataset.id),
   dplpdf: (el) => dplPdf(el.dataset.id || ""),
+  dplpdfs: (el) => dplPdfSlot(el.dataset.id, el.dataset.t),
   dplreload: () => {
     const P = dplState();
     delete P.cache[P.d];
