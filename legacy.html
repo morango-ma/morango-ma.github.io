@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128194510" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128195551" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -6312,6 +6312,75 @@ const xAvg = (loc, id) => {
   const a = (_c = (_b = (_a = S.stock) == null ? void 0 : _a[loc]) == null ? void 0 : _b.avg) == null ? void 0 : _c[id];
   return a != null ? +a : costOf(id, 0);
 };
+function shopXList(loc, rows) {
+  if (!rows.length) return '<p class="muted">ما كاين حتى منتوج فالمخزون ديال هاد المحل.</p>';
+  const sh = (c) => esc(String(c).replace(/\s*\(.*\)\s*$/, ""));
+  const W = [...WS.filter((w) => rows.some((i) => (i.ws || "") === w.id)), ...rows.some((i) => !WS.some((w) => w.id === i.ws)) ? [{ id: "", name: "أخرى", i: "📦" }] : []];
+  const wOf = (i) => WS.some((w) => w.id === i.ws) ? i.ws : "";
+  const body = W.map((w) => {
+    const R = rows.filter((i) => wOf(i) === w.id);
+    const order = w.id ? catsOf(w.id) : [];
+    const cats = [...new Set(R.map((i) => i.cat || "أخرى"))].sort((a, b) => {
+      const ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
+    });
+    return `<div class="xwg" data-w="${w.id}"><div style="font-weight:900;font-size:1.05em;margin:14px 0 2px;padding:6px 10px;border-radius:10px;background:rgba(200,16,46,.10)">${w.i || ""} ${esc(w.name)} <small class="muted">${R.length}</small></div>${cats.map((c) => `<div class="sendgrp" data-cat="${esc(c)}"><div class="sendgh" style="font-weight:800;margin:8px 0 2px;color:var(--acc,#b3142f)">${sh(c)}</div>${R.filter((i) => (i.cat || "أخرى") === c).map((i) => `<div class="sendrow" data-w="${w.id}" data-cat="${esc(c)}" data-nm="${esc(sNorm((i.name || "") + " " + (i.fr || "") + " " + (i.nameFull || "")))}">${prow(i.id, "فالمحل: " + fmt(stockOf(loc, i.id)), stepper("data-line", i.id, "", i.unit))}</div>`).join("")}</div>`).join("")}</div>`;
+  }).join("");
+  const wchips = `<div class="chips sendchips" style="padding:2px 0 4px"><button type="button" class="chip on" data-xw="">الكل <small>${rows.length}</small></button>${W.map((w) => `<button type="button" class="chip" data-xw="${w.id}">${w.i || ""} ${esc(w.name)} <small>${rows.filter((i) => wOf(i) === w.id).length}</small></button>`).join("")}<button type="button" class="chip" data-xw="__q">✅ اللي فيهم الكمية</button></div>`;
+  return `<style>.sendchips .chip.on{background:#c8102e;color:#fff;border-color:transparent}</style><div class="field"><span class="lbl">شنو غادي تحولي؟</span><input class="big-in" id="ssearch" type="search" placeholder="🔍 قلب على منتوج… / Rechercher" autocomplete="off" style="margin-bottom:6px">${wchips}<div id="xcats"></div><div id="sendbody">${body}</div><p class="muted" id="sendnone" hidden>ما لقيت حتى منتوج.</p></div>`;
+}
+function shopXWire(f, rows) {
+  var _a;
+  const box = $("#slines", f);
+  if (!box) return;
+  let w = "", cat = "";
+  const sh = (c) => esc(String(c).replace(/\s*\(.*\)\s*$/, ""));
+  const wOf = (i) => WS.some((x) => x.id === i.ws) ? i.ws : "";
+  const paintCats = () => {
+    const el = $("#xcats", box);
+    if (!el) return;
+    if (!w || w === "__q") {
+      el.innerHTML = "";
+      return;
+    }
+    const R = rows.filter((i) => wOf(i) === w);
+    const cats = [...new Set(R.map((i) => i.cat || "أخرى"))];
+    el.innerHTML = cats.length > 1 ? `<div class="chips sendchips" style="padding:0 0 6px"><button type="button" class="chip on" data-xc="">الكل</button>${cats.map((c) => `<button type="button" class="chip" data-xc="${esc(c)}">${sh(c)} <small>${R.filter((i) => (i.cat || "أخرى") === c).length}</small></button>`).join("")}</div>` : "";
+    $$("[data-xc]", el).forEach((b) => b.addEventListener("click", () => {
+      cat = b.dataset.xc;
+      $$("[data-xc]", el).forEach((x) => x.classList.toggle("on", x === b));
+      apply();
+    }));
+  };
+  const apply = () => {
+    var _a2;
+    const q = sNorm(((_a2 = $("#ssearch", box)) == null ? void 0 : _a2.value) || "").trim();
+    let any = 0;
+    $$(".sendrow", box).forEach((r) => {
+      const inp2 = r.querySelector("input[data-line]");
+      const has = num(inp2 == null ? void 0 : inp2.value) > 0;
+      const ok = (w === "__q" ? has : (!w || r.dataset.w === w) && (!cat || r.dataset.cat === cat)) && (!q || q.split(/\s+/).every((x) => r.dataset.nm.includes(x)));
+      r.hidden = !ok;
+      if (ok) any++;
+    });
+    $$(".sendgrp", box).forEach((g) => {
+      g.hidden = ![...g.querySelectorAll(".sendrow")].some((r) => !r.hidden);
+    });
+    $$(".xwg", box).forEach((g) => {
+      g.hidden = ![...g.querySelectorAll(".sendrow")].some((r) => !r.hidden);
+    });
+    const n = $("#sendnone", box);
+    if (n) n.hidden = !!any;
+  };
+  (_a = $("#ssearch", box)) == null ? void 0 : _a.addEventListener("input", apply);
+  $$("[data-xw]", box).forEach((b) => b.addEventListener("click", () => {
+    w = b.dataset.xw;
+    cat = "";
+    $$("[data-xw]", box).forEach((x) => x.classList.toggle("on", x === b));
+    paintCats();
+    apply();
+  }));
+}
 function sheetShopX() {
   const mgr = isMgr();
   const from0 = mgr ? POS.some((x) => x.id === S.pos) ? S.pos : POS[0].id : me.loc || S.pos;
@@ -6348,8 +6417,8 @@ function sheetShopX() {
       const others = POS.filter((x) => x.id !== from);
       $("#xtobox", f).innerHTML = others.length === 1 ? `<input type="hidden" id="xto" name="xto" value="${others[0].id}"><div class="field"><span class="lbl">لفين؟</span><b>${others[0].i || ""} ${esc(others[0].name)}</b></div>` : choice("xto", "لفين؟", others.map((x) => ({ v: x.id, l: x.name, i: x.i })), (_a = others[0]) == null ? void 0 : _a.id, 2);
       const rows = itemsArr().filter((i) => (i.kind === "final" || i.kind === "pack") && stockOf(from, i.id) > 0 && !i.archived);
-      $("#slines", f).innerHTML = sendList(from, rows, () => "", "فالمحل: ");
-      sendListWire(f);
+      $("#slines", f).innerHTML = shopXList(from, rows);
+      shopXWire(f, rows);
     };
     f.addEventListener("change", (e) => {
       if (e.target.id === "xfrom" || e.target.name === "xfrom") upd();
