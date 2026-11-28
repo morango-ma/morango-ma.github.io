@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128212127" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128214140" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3455,7 +3455,7 @@ function dplPdfHtml(d, w) {
   const rows = SL.map((x) => {
     k[x.item] = (k[x.item] || 0) + 1;
     const s = POS.reduce((a, p) => a + (+(x.q || {})[p.id] || 0), 0);
-    return `<tr><td class="n" style="width:70px"><b>${esc(x.t || "—")}</b></td><td><b>${nm(x.item)}</b>${fr(x.item) ? ' <span style="color:#6d4c55">· ' + fr(x.item) + "</span>" : ""}${cnt[x.item] > 1 ? ` <span style="color:#c8102e">(${k[x.item]}/${cnt[x.item]})</span>` : ""}</td>${POS.map((p) => `<td class="n" style="width:80px"><b>${+(x.q || {})[p.id] || 0 ? fmt(x.q[p.id]) : "–"}</b></td>`).join("")}<td class="n" style="width:70px"><b>${fmt(s)}</b></td><td class="n" style="width:40px">☐</td></tr>`;
+    return `<tr><td class="n" style="width:70px"><b>${esc(x.t || "—")}</b></td><td><b>${nm(x.item)}</b>${fr(x.item) ? ' <span style="color:#6d4c55">· ' + fr(x.item) + "</span>" : ""}${cnt[x.item] > 1 ? ` <span style="color:#c8102e">(${k[x.item]}/${cnt[x.item]})</span>` : ""}</td>${POS.map((p) => `<td class="n" style="width:80px"><b>${+(x.q || {})[p.id] || 0 ? fmt(x.q[p.id]) : "–"}</b></td>`).join("")}<td class="n" style="width:70px"><b>${fmt(s)}</b>${trayOf(x.item) ? `<div style="font-size:10px;font-weight:400">🟫 ${fmt(r2(s / trayOf(x.item)))}</div>` : ""}</td><td class="n" style="width:40px">☐</td></tr>`;
   }).join("");
   const RT = dplRet(d, w);
   const ids = [.../* @__PURE__ */ new Set([...Object.keys(tot), ...Object.keys(RT).filter((id) => S.items[id])])].sort((a, b) => iname(a).localeCompare(iname(b)));
@@ -3466,7 +3466,7 @@ function dplPdfHtml(d, w) {
     const s = POS.reduce((a, p) => a + (T0[p.id] || 0), 0);
     const rs = +((_a = RT[id]) == null ? void 0 : _a.rs) || 0, wt = +((_b = RT[id]) == null ? void 0 : _b.wt) || 0;
     const need = Math.max(0, r2(s - rs));
-    return `<tr><td><b>${nm(id)}</b>${fr(id) ? ' <span style="color:#6d4c55">· ' + fr(id) + "</span>" : ""}</td>${POS.map((p) => `<td class="n" style="width:70px">${T0[p.id] ? fmt(T0[p.id]) : "–"}</td>`).join("")}<td class="n" style="width:70px">${fmt(s)}</td><td class="n" style="width:90px;color:#2e7d32">${rs ? "− " + fmt(rs) : ""}${wt ? `<div style="color:#b26a00;font-size:11px">⏳ ${fmt(wt)}</div>` : ""}${!rs && !wt ? "–" : ""}</td><td class="n" style="width:90px"><b>${fmt(need)}</b></td></tr>`;
+    return `<tr><td><b>${nm(id)}</b>${fr(id) ? ' <span style="color:#6d4c55">· ' + fr(id) + "</span>" : ""}</td>${POS.map((p) => `<td class="n" style="width:70px">${T0[p.id] ? fmt(T0[p.id]) : "–"}</td>`).join("")}<td class="n" style="width:70px">${fmt(s)}</td><td class="n" style="width:90px;color:#2e7d32">${rs ? "− " + fmt(rs) : ""}${wt ? `<div style="color:#b26a00;font-size:11px">⏳ ${fmt(wt)}</div>` : ""}${!rs && !wt ? "–" : ""}</td><td class="n" style="width:90px"><b>${fmt(need)}</b>${trayOf(id) && need > 0 ? `<div style="font-size:10px;font-weight:400">🟫 ${fmt(r2(need / trayOf(id)))} لاطا</div>` : ""}</td></tr>`;
   }).join("");
   const hasRet = Object.keys(RT).length > 0;
   const ph = POS.map((p) => `<th>${esc(p.name.split(" (")[0])}</th>`).join("");
@@ -3694,6 +3694,16 @@ const dplSlots = (v) => {
   return Object.keys(v.lines || {}).map((id) => ({ item: id, t: (v.times || {})[id] || "", q: __spreadValues({}, v.lines[id]) }));
 };
 const DPL_SLOTS = { w5: ["06:30", "11:00", "15:00"], w1: ["10:00"], w3: ["10:00"], w6: ["06:30", "09:00", "11:00", "13:00", "15:00"], w7: ["10:00"] };
+const trayOf = (id) => {
+  var _a;
+  return +((_a = S.items[id]) == null ? void 0 : _a.tray) || 0;
+};
+const trayTxt = (id, q) => {
+  const t = trayOf(id);
+  if (!t || !(q > 0)) return "";
+  const n = q / t, full = Math.ceil(n - 1e-9), miss = r2(full * t - q);
+  return `🟫 ${fmt(r2(n))} لاطا${miss > 0 ? ` <span style="color:#b26a00">(+${fmt(miss)} = ${full})</span>` : ""}`;
+};
 function dplNextWire(f) {
   f.addEventListener("keydown", (e) => {
     var _a, _b;
@@ -3761,8 +3771,8 @@ function sheetDplEditFixed(w) {
    <div id="dplobs"></div>
    ${multi ? `<div class="chips sendchips" id="dpltabs"><style>#dpltabs .chip.on{background:#c8102e;color:#fff;border-color:transparent}</style>${T.map((t, k) => `<button type="button" class="chip${k === 0 ? " on" : ""}" data-dk="${k}">⏰ ${t} <small data-dkt="${k}"></small></button>`).join("")}<button type="button" class="chip" data-dk="all">📋 كلشي</button></div>` : `<p class="muted" style="margin:0">⏰ الخرجة ديال ${T[0]}</p>`}
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" id="dplcopy">📋 نسخ من البارح</button><button type="button" class="btn small" id="dplclr">🧹 مسح الكل</button></div>
-   <div style="overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;padding:4px"><table style="border-collapse:separate;border-spacing:4px;width:100%"><thead>${multi ? `<tr><th></th>${T.map((t, k) => `<th class="dsl" data-k="${k}" colspan="${POS.length}" style="background:rgba(200,16,46,.08);border-radius:6px">⏰ ${t}</th>`).join("")}<th></th></tr>` : ""}<tr><th style="text-align:start">المنتوج</th>${T.map((t, k) => POS.map((p) => `<th class="dsl" data-k="${k}">${sh(p)}</th>`).join("")).join("")}<th>المجموع فالنهار</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td><b>المجموع</b></td>${T.map((t, k) => POS.map((p) => `<td class="num dsl" data-k="${k}" data-ptp="${k}|${p.id}" style="text-align:center;font-weight:800"></td>`).join("")).join("")}<td class="num" id="dplgt" style="text-align:center;font-weight:800"></td></tr></tfoot></table></div>
-   ${errP}<button class="btn primary block" type="submit">✅ حفظ البرنامج</button>`, async (f) => {
+   <div style="overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;padding:4px"><table style="border-collapse:separate;border-spacing:4px;width:100%"><thead>${multi ? `<tr><th></th>${T.map((t, k) => `<th class="dsl" data-k="${k}" colspan="${POS.length}" style="background:rgba(200,16,46,.08);border-radius:6px">⏰ ${t}</th>`).join("")}<th></th></tr>` : ""}<tr><th style="text-align:start">المنتوج</th>${T.map((t, k) => POS.map((p) => `<th class="dsl" data-k="${k}">${sh(p)}</th>`).join("")).join("")}<th>المجموع فالنهار</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td><b>المجموع</b></td>${T.map((t, k) => POS.map((p) => `<td class="num dsl" data-k="${k}" data-ptp="${k}|${p.id}" style="text-align:center;font-weight:800"></td>`).join("")).join("")}<td class="num" id="dplgt" style="text-align:center;font-weight:800"></td></tr>${rows.some((i) => i.tray) ? `<tr><td><b>🟫 اللاطات</b></td>${T.map((t, k) => `<td class="num dsl" data-k="${k}" colspan="${POS.length}" data-trk="${k}" style="text-align:center;font-weight:800;font-size:.85rem"></td>`).join("")}<td></td></tr>` : ""}</tfoot></table></div>
+   ${rows.some((i) => i.tray) ? '<p class="muted" style="margin:0;font-size:.8rem">🟫 لاطا 60×40 · (+x = n) = شحال خاصك تزيد باش تكمل اللاطا.</p>' : ""}${errP}<button class="btn primary block" type="submit">✅ حفظ البرنامج</button>`, async (f) => {
     const slots = [];
     $$(".dplr", f).forEach((r) => T.forEach((t, k) => {
       const q = {};
@@ -3802,7 +3812,7 @@ function sheetDplEditFixed(w) {
     };
     const tot = () => {
       let g = 0;
-      const tp = {}, tk = {};
+      const tp = {}, tk = {}, trs = {};
       $$(".dplr", f).forEach((r) => {
         let t = 0;
         r.querySelectorAll("[data-pi]").forEach((x) => {
@@ -3812,9 +3822,18 @@ function sheetDplEditFixed(w) {
           tp[kk] = (tp[kk] || 0) + q;
           tk[x.dataset.slot] = (tk[x.dataset.slot] || 0) + q;
         });
-        r.querySelector("[data-pt]").textContent = t ? fmt(t) : "";
+        {
+          const tt = trayTxt(r.dataset.id, t);
+          r.querySelector("[data-pt]").innerHTML = t ? fmt(t) + (tt ? `<div style="font-size:.7rem;font-weight:600;white-space:nowrap">${tt}</div>` : "") : "";
+          if (trayOf(r.dataset.id)) r.querySelectorAll("[data-pi]").forEach((x) => {
+            const q = num(x.value) || 0;
+            const k2 = x.dataset.slot;
+            trs[k2] = (trs[k2] || 0) + q / trayOf(r.dataset.id);
+          });
+        }
         g += t;
       });
+      $$("[data-trk]", f).forEach((c) => c.textContent = trs[c.dataset.trk] ? "🟫 " + fmt(r2(trs[c.dataset.trk])) + " لاطا" : "");
       $$("[data-ptp]", f).forEach((c) => c.textContent = fmt(tp[c.dataset.ptp] || 0));
       $$("[data-dkt]", f).forEach((c) => c.textContent = tk[c.dataset.dkt] ? "(" + fmt(tk[c.dataset.dkt]) + ")" : "");
       $("#dplgt", f).textContent = fmt(g);
