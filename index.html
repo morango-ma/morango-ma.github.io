@@ -414,7 +414,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128210003"}</script>
+<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128212127"}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>/* Morango standalone: Supabase backend behind the same db API the app uses (doc/collection/where/orderBy/limit/onSnapshot) */
 (function(){
@@ -1034,8 +1034,8 @@ function dplPdfHtml(d,w){const C=(dplState().cache[d]||{})[w];const SL=dplSlots(
   const tot={},tp={};SL.forEach(x=>{const a=tot[x.item]=tot[x.item]||{};POS.forEach(p=>{const q=+(x.q||{})[p.id]||0;a[p.id]=(a[p.id]||0)+q;tp[p.id]=(tp[p.id]||0)+q})});
   const cnt={};SL.forEach(x=>cnt[x.item]=(cnt[x.item]||0)+1);const k={};
   const rows=SL.map(x=>{k[x.item]=(k[x.item]||0)+1;const s=POS.reduce((a,p)=>a+(+(x.q||{})[p.id]||0),0);return `<tr><td class="n" style="width:70px"><b>${esc(x.t||'—')}</b></td><td><b>${nm(x.item)}</b>${fr(x.item)?' <span style="color:#6d4c55">· '+fr(x.item)+'</span>':''}${cnt[x.item]>1?` <span style="color:#c8102e">(${k[x.item]}/${cnt[x.item]})</span>`:''}</td>${POS.map(p=>`<td class="n" style="width:80px"><b>${(+(x.q||{})[p.id]||0)?fmt(x.q[p.id]):'–'}</b></td>`).join('')}<td class="n" style="width:70px"><b>${fmt(s)}</b></td><td class="n" style="width:40px">☐</td></tr>`}).join('');
-  const ids=Object.keys(tot).sort((a,b)=>iname(a).localeCompare(iname(b)));const G=POS.reduce((a,p)=>a+(tp[p.id]||0),0);
-  const prod=ids.map(id=>{const s=POS.reduce((a,p)=>a+(tot[id][p.id]||0),0);return `<tr><td><b>${nm(id)}</b>${fr(id)?' <span style="color:#6d4c55">· '+fr(id)+'</span>':''}</td>${POS.map(p=>`<td class="n" style="width:80px">${tot[id][p.id]?fmt(tot[id][p.id]):'–'}</td>`).join('')}<td class="n" style="width:90px"><b>${fmt(s)}</b></td></tr>`}).join('');
+  const RT=dplRet(d,w);const ids=[...new Set([...Object.keys(tot),...Object.keys(RT).filter(id=>S.items[id])])].sort((a,b)=>iname(a).localeCompare(iname(b)));const G=POS.reduce((a,p)=>a+(tp[p.id]||0),0);
+  const prod=ids.map(id=>{const T0=tot[id]||{};const s=POS.reduce((a,p)=>a+(T0[p.id]||0),0);const rs=+(RT[id]?.rs)||0,wt=+(RT[id]?.wt)||0;const need=Math.max(0,r2(s-rs));return `<tr><td><b>${nm(id)}</b>${fr(id)?' <span style="color:#6d4c55">· '+fr(id)+'</span>':''}</td>${POS.map(p=>`<td class="n" style="width:70px">${T0[p.id]?fmt(T0[p.id]):'–'}</td>`).join('')}<td class="n" style="width:70px">${fmt(s)}</td><td class="n" style="width:90px;color:#2e7d32">${rs?'− '+fmt(rs):''}${wt?`<div style="color:#b26a00;font-size:11px">⏳ ${fmt(wt)}</div>`:''}${!rs&&!wt?'–':''}</td><td class="n" style="width:90px"><b>${fmt(need)}</b></td></tr>`}).join('');const hasRet=Object.keys(RT).length>0;
   const ph=POS.map(p=>`<th>${esc(p.name.split(' (')[0])}</th>`).join('');
   return `<div class="fp"><div class="hd"><div class="lg">${MLOGO}<div><div class="wm">MORANGO</div><div class="ws">مورانڭو</div></div></div><div class="hr"><div class="ft">PROGRAMME D'ENVOI</div><div class="dt">${esc(wd)} ${d.split('-').reverse().join('/')}</div></div></div>
    <h1 style="font-size:20px">📋 برنامج الإرسال · ${W.i||''} ${esc((W.name||w).split(' (')[0])}</h1>
@@ -1043,7 +1043,8 @@ function dplPdfHtml(d,w){const C=(dplState().cache[d]||{})[w];const SL=dplSlots(
    <h2 style="font-size:16px;margin:12px 0 4px">⏰ الخرجات حسب الوقت</h2>
    <table><thead><tr><th>⏰</th><th>المنتوج · Produit</th>${ph}<th>المجموع</th><th>✓</th></tr></thead><tbody>${rows}<tr><td></td><td><b>المجموع</b></td>${POS.map(p=>`<td class="n"><b>${fmt(tp[p.id]||0)}</b></td>`).join('')}<td class="n"><b>${fmt(G)}</b></td><td></td></tr></tbody></table>
    <h2 style="font-size:16px;margin:14px 0 4px">🧁 شنو خاص يتوجد (المجموع لكل منتوج)</h2>
-   <table><thead><tr><th>المنتوج · Produit</th>${ph}<th>المجموع</th></tr></thead><tbody>${prod}</tbody></table>
+   <div class="meta" style="border:1.5px solid #c8102e;border-radius:8px;padding:6px 10px;margin:4px 0 8px;color:#3b0d18">↩️ <b>قبل ما تبدا: شوف الريتور ديال ${shiftDay(d,-1).split('-').reverse().join('/')} اللي عندك.</b> اللي مازال صالح وتقرر يتعاود يتباع، نقصو من الكمية وصيفطو هو الأول.${hasRet?'':' (ما كاين حتى ريتور مسجل لهاد الورشة.)'} ⏳ = ريتور مازال كيتسنى القرار: شوفو وقرر قبل ما توجد.</div>
+   <table><thead><tr><th>المنتوج · Produit</th>${ph}<th>المجموع</th><th>↩️ ريتور صالح</th><th>🧁 خاص يتوجد</th></tr></thead><tbody>${prod}</tbody></table>
    <div class="sg"><div>✍️ الشاف · Chef : ........................</div><div>✍️ الإدارة : ........................</div></div></div>`}
 function dplPdf(w){const P=dplState(),d=P.d;const L=(w?[w]:WS.map(x=>x.id)).map(x=>dplPdfHtml(d,x)).filter(Boolean);if(!L.length)return toast('ما كاين حتى برنامج باش نطبعو',true);
   pagesPdf(L,'programme-'+(w?fslug((WS.find(x=>x.id===w)?.name||w).split(' (')[0])+'-':'')+d+'.pdf')}
