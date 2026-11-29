@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261129093450" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261129094605" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3270,7 +3270,7 @@ function draw() {
     if (!(S.kf.step === "msg" && $("#ktext") || S.kf.step === "cand" && $("#cname") || S.kf.step === "idle" && $(".attract"))) $("#main").innerHTML = vKiosk();
     return;
   }
-  const V = { hist: vHist, needs: vNeeds, lots: vLots, dash: vDash, logi: vLogi, dayplan: vDayPlan, plan: vPlan, home: vHome, prod: vProd, send: vSend, pos: vPos, orders: vOrders, more: vMore, purchases: vPurchases, returns: vReturns, catalog: vCatalog, journal: vJournal, team: vTeam, loyalty: vLoyalty, report: vReport, charges: vCharges, gas: vGas, preqs: vPreqs, inv: vInv, workers: vWorkers, tickets: vTickets, feedback: vFeedback, posreqs: vPosreqs, cands: vCands, pack: vPack, vitrine: vVitrine, vehicle: vVehicle, devices: vDevices, pricing: vPricing, objectifs: vObjectifs, equip: vEquip, roster: vRoster, appfb: vAppFb, logins: vLogins, avis: vAvis, live: vLive, cam: vCam, retours: vRetours, dispatch: vDispatch, pxcheck: vPxCheck }[S.view] || vHome;
+  const V = { outt: vOutTable, hist: vHist, needs: vNeeds, lots: vLots, dash: vDash, logi: vLogi, dayplan: vDayPlan, plan: vPlan, home: vHome, prod: vProd, send: vSend, pos: vPos, orders: vOrders, more: vMore, purchases: vPurchases, returns: vReturns, catalog: vCatalog, journal: vJournal, team: vTeam, loyalty: vLoyalty, report: vReport, charges: vCharges, gas: vGas, preqs: vPreqs, inv: vInv, workers: vWorkers, tickets: vTickets, feedback: vFeedback, posreqs: vPosreqs, cands: vCands, pack: vPack, vitrine: vVitrine, vehicle: vVehicle, devices: vDevices, pricing: vPricing, objectifs: vObjectifs, equip: vEquip, roster: vRoster, appfb: vAppFb, logins: vLogins, avis: vAvis, live: vLive, cam: vCam, retours: vRetours, dispatch: vDispatch, pxcheck: vPxCheck }[S.view] || vHome;
   const y = window.scrollY;
   $("#main").innerHTML = V();
   window.scrollTo(0, y);
@@ -4705,7 +4705,7 @@ function homeTiles(arr) {
     T.push({ i: "↩️", l: "إرجاع غير المباع", a: "returnpos", c: sh ? 2 : 6 });
   }
   if (r === "admin" || r === "manager" || r === "seller") T.push({ i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 });
-  if (r === "admin" || r === "manager") T.push({ i: "🎯", l: "مراقبة الأثمنة", a: "go", v: "pxcheck", c: 5, b: 0 }, { i: "🔁", l: "تحويل السلعة بين المحلات", a: "shopx", c: 4, b: xreqs().length });
+  if (r === "admin" || r === "manager") T.push({ i: "⏰", l: "وقتاش سالا كل منتوج", a: "go", v: "outt", c: 2, b: 0 }, { i: "🎯", l: "مراقبة الأثمنة", a: "go", v: "pxcheck", c: 5, b: 0 }, { i: "🔁", l: "تحويل السلعة بين المحلات", a: "shopx", c: 4, b: xreqs().length });
   if (r === "prod" || r === "admin" || r === "manager") T.push({ i: "🏪", l: "لائحة الموردين", a: "sups", c: 6 });
   if (r === "prod") T.push({ i: "🔧", l: "طلب أدوات العمل (لورشة)", a: "newpreq", k: "tools", c: 2, b: 0 });
   if (r === "ws") T.push({ i: "🔧", l: "طلب أدوات العمل", a: "newpreq", k: "tools", c: 2, b: 0 }, { i: "⚙️", l: "المعدات ديال الورشة", v: "equip", c: 3, b: eqDue(me.loc) ? 1 : 0 });
@@ -17401,6 +17401,14 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && DP) dpClose();
 });
 document.addEventListener("change", (e) => {
+  var _a, _b;
+  if (((_b = (_a = e.target) == null ? void 0 : _a.dataset) == null ? void 0 : _b.act) === "otdayi" && e.target.value) {
+    S.otDay = e.target.value;
+    render();
+    return;
+  }
+});
+document.addEventListener("change", (e) => {
   if (!DP) return;
   if (e.target.id === "dpm") {
     DP.m = +e.target.value;
@@ -17605,6 +17613,37 @@ function sheetVmin() {
       });
     }
   );
+}
+function vOutTable() {
+  const d = S.otDay || today();
+  const W = S.otWs || "";
+  const L = (S.outs || []).filter((o) => {
+    var _a;
+    return o.date === d && S.items[o.item] && (!W || S.items[o.item].ws === W) && (me.role !== "ws" || o.ws === me.loc || ((_a = S.items[o.item]) == null ? void 0 : _a.ws) === me.loc);
+  });
+  const by = {};
+  L.forEach((o) => {
+    const a = by[o.item] = by[o.item] || {};
+    (a[o.pos] = a[o.pos] || []).push(o);
+  });
+  const first = (id) => Math.min(...Object.values(by[id]).flat().map((o) => o.outTs || 9e15));
+  const ids = Object.keys(by).sort((a, b) => first(a) - first(b));
+  const cell = (A) => {
+    if (!(A == null ? void 0 : A.length)) return '<td class="muted" style="text-align:center">–</td>';
+    return `<td style="text-align:center;white-space:nowrap">${A.sort((a, b) => a.outTs - b.outTs).map((o) => {
+      const e = o.refillTs || null;
+      const open = o.status === "open" && !e;
+      return `<div><b class="${open && d === today() ? "neg" : ""}">🔴 ${hm(o.outTs)}</b>${e ? ` <span class="muted" style="font-size:.8rem">→ ✅ ${hm(e)} (${dur(e - o.outTs)})</span>` : open && d === today() ? ' <span class="neg" style="font-size:.8rem">مازال</span>' : ' <span class="muted" style="font-size:.8rem">🌙</span>'}</div>`;
+    }).join("")}</td>`;
+  };
+  const days = [0, 1, 2, 3, 4, 5, 6].map((n) => daysAgo(n));
+  const wsL = WS.filter((w) => Object.values(S.items).some((i) => i.ws === w.id && i.kind === "final"));
+  const cnt = POS.map((p) => L.filter((o) => o.pos === p.id).length);
+  return `<style>.otc .chip.on{background:#c8102e;color:#fff;border-color:transparent}</style><section class="card otc"><div class="head"><h2>⏰ وقتاش سالا كل منتوج</h2><button class="link" data-act="go" data-v="home">رجوع</button></div>
+   <div class="chips">${days.map((x) => `<button class="chip ${x === d ? "on" : ""}" data-act="otday" data-id="${x}">${x === today() ? "اليوم" : x === daysAgo(1) ? "البارح" : x.slice(8) + "/" + x.slice(5, 7)}</button>`).join("")}<input type="date" class="chip" data-act="otdayi" value="${d}" max="${today()}" min="${daysAgo(29)}" style="padding:4px 8px"></div>
+   <div class="chips"><button class="chip ${!W ? "on" : ""}" data-act="otws" data-id="">الكل</button>${wsL.map((w) => `<button class="chip ${W === w.id ? "on" : ""}" data-act="otws" data-id="${w.id}">${w.i || ""} ${esc(w.name.split(" (")[0])}</button>`).join("")}</div>
+   <p class="muted" style="margin:0">${POS.map((p, i) => esc(p.name.split(" (")[0]) + ": <b>" + cnt[i] + "</b> مرة سالا").join(" · ")} · 🔴 وقتاش سالا · ✅ وقتاش رجع · 🌙 بقا ساليا حتى سدينا</p>
+   ${ids.length ? `<div style="overflow:auto"><table class="tbl" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:start">المنتوج</th>${POS.map((p) => `<th>${esc(p.name.split(" (")[0])}</th>`).join("")}</tr></thead><tbody>${ids.map((id) => `<tr style="border-top:1px solid var(--line)"><td>${ico(id)} ${esc(iname(id).split(" (")[0])}</td>${POS.map((p) => cell(by[id][p.id])).join("")}</tr>`).join("")}</tbody></table></div>` : emptyB("✅", "ما سالا حتى منتوج فهاد النهار.")}</section>`;
 }
 function vOutHist() {
   const from = S.vper === "today" ? today() : daysAgo(+S.vper - 1);
@@ -21432,6 +21471,16 @@ const ACT = {
   },
   dpledit: (el) => sheetDplEdit(el.dataset.id),
   dplpdf: (el) => dplPdf(el.dataset.id || ""),
+  otday: (el) => {
+    S.otDay = el.dataset.id;
+    render();
+  },
+  otdayi: () => {
+  },
+  otws: (el) => {
+    S.otWs = el.dataset.id;
+    render();
+  },
   dplpdfs: (el) => dplPdfSlot(el.dataset.id, el.dataset.t),
   dplreload: () => {
     const P = dplState();
