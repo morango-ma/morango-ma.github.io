@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261128230244" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261129093305" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -4782,8 +4782,71 @@ function alertsFor() {
   return alertsFor0();
 }
 const trItems = (o) => `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${(o.lines || []).map((l) => `<span class="tag">${esc(iname(l.item).split(" (")[0])} <b>×${fmt(l.qty)}</b></span>`).join("")}</div>`;
+function lowStock(posL) {
+  const now = Date.now(), from = now - 2 * 36e5, t0 = today();
+  const out = [];
+  posL.forEach((p) => {
+    var _a, _b;
+    const st = ((_b = (_a = S.stock) == null ? void 0 : _a[p]) == null ? void 0 : _b.items) || {};
+    const sold = {};
+    let since = null;
+    (S.shifts || []).filter((x) => x.pos === p && x.date === t0).forEach((x) => {
+      if (x.openTs && (!since || x.openTs < since)) since = x.openTs;
+      (x.tickets || []).forEach((t) => {
+        if (t.void || !(t.ts >= from)) return;
+        (t.lines || []).forEach((l) => {
+          var _a2;
+          let id = l.item, q = +l.qty || 0;
+          const B = (_a2 = S.items[id]) == null ? void 0 : _a2.bundle;
+          if (B == null ? void 0 : B.item) {
+            id = B.item;
+            q *= +B.qty || 1;
+          }
+          sold[id] = (sold[id] || 0) + q;
+        });
+      });
+    });
+    const hrs2 = Math.max(0.5, Math.min(2, (now - Math.max(from, since || from)) / 36e5));
+    Object.entries(st).forEach(([id, v]) => {
+      const it = S.items[id];
+      if (!it || it.kind !== "final" || it.archived || it.bundle) return;
+      const q = +v || 0;
+      if (q <= 0) return;
+      const rate = (sold[id] || 0) / hrs2;
+      const thr = +it.smin > 0 ? +it.smin : rate > 0 ? Math.max(2, Math.ceil(rate)) : 0;
+      if (!thr || q > thr) return;
+      out.push({ p, id, q, rate, mins: rate > 0 ? Math.round(q / rate * 60) : null });
+    });
+  });
+  return out.sort((a, b) => {
+    var _a, _b;
+    return ((_a = a.mins) != null ? _a : 999) - ((_b = b.mins) != null ? _b : 999);
+  });
+}
+function lowStockAlerts() {
+  const r = me.role;
+  const mgr = isMgr();
+  if (!(mgr || r === "seller" || r === "ws")) return [];
+  const posL = mgr || r === "ws" ? POS.map((x) => x.id) : [me.loc || S.pos].filter(Boolean);
+  let L = lowStock(posL);
+  if (r === "ws" && !mgr) L = L.filter((x) => {
+    var _a;
+    return ((_a = S.items[x.id]) == null ? void 0 : _a.ws) === me.loc;
+  });
+  if (!L.length) return [];
+  return posL.map((p) => {
+    const A = L.filter((x) => x.p === p);
+    if (!A.length) return "";
+    return `<div class="alert warn" ${mgr ? 'data-act="go" data-v="logi"' : r === "ws" ? 'data-act="newsend"' : 'style="cursor:default"'}><div class="lead"><span class="em">⏳</span><div><b>قرب يسالي · ${esc(LOC[p])} (${A.length})</b><div style="font-size:.85rem;margin-top:2px">${A.slice(0, 10).map((x) => `${ico(x.id)} ${esc(iname(x.id).split(" (")[0])}: <b>باقي ${fmt(x.q)}</b>${x.mins != null ? ` <span class="muted">· ~${x.mins < 60 ? x.mins + " د" : fmt(r2(x.mins / 60)) + " س"}</span>` : ""}`).join("<br>")}${A.length > 10 ? "<br>…" : ""}</div><div class="muted" style="font-size:.75rem">على حساب البيع ديال آخر ساعتين${r === "ws" ? " · صيفط ليهم" : r === "seller" ? " · عيطي للأتولي" : ""}</div></div></div></div>`;
+  }).filter(Boolean);
+}
 function alertsFor0() {
   const r = me.role, A = [];
+  try {
+    A.push(...lowStockAlerts());
+  } catch (e) {
+    console.warn("low", e);
+  }
   xreqs().filter((o) => isMgr() || r === "seller" && o.ws === (me.loc || S.pos)).forEach((o) => A.push(`<div class="alert warn" data-act="shopxapv" data-id="${o.id}"><div class="lead"><span class="em">🔁</span><div><b>${isMgr() ? "تحويل كيتسنى الموافقة ديالك" : "التحويل كيتسنى موافقة الإدارة"}</b><div class="muted">${esc(LOC[o.ws])} ← ${esc(LOC[o.pos])} · ${esc(o.by || "")} ${hm(o.ts)}${o.note ? " · " + esc(o.note) : ""}</div>${trItems(o)}</div></div><span class="tag warn">${isMgr() ? "قرر" : "⏳"}</span></div>`));
   if (isMgr()) retAll().filter((x) => x.status === "pending").forEach((x) => A.push(`<div class="alert warn" data-act="retopen" data-id="${x.id}"><div class="lead"><span class="em">↩️</span><div><b>${x.lateMin > 0 ? "⏰ متأخر · " : ""}ريتور كيتسنى الموافقة ديالك: ${money(x.total)}</b><div class="muted">🧾 ${esc(x.ticketNo)} · ${esc(LOC[x.pos] || "")} · 💁 ${esc(x.by)} ${hm(x.ts)} · ${esc(x.why || "")}</div></div></div><span class="tag warn">شوف</span></div>`));
   if (me.role === "seller" && !vendRole()) retAll().filter((x) => x.status === "approved" && x.byId === me.id).forEach((x) => A.push(`<div class="alert good" data-act="retopen" data-id="${x.id}"><div class="lead"><span class="em">↩️</span><div><b>✅ تقبل الريتور: ${money(x.total)}</b><div class="muted">🧾 ${esc(x.ticketNo)} · كملي مع الزبون</div></div></div><span class="tag good">كمل</span></div>`));
@@ -20510,7 +20573,7 @@ function sheetItem(id) {
    <div class="box" style="gap:8px"><h3 id="iphh">📷 صورة ${PHOTO_REQ && it.kind === "final" ? "المنتوج (إجبارية)" : "(اختيارية)"}</h3>${id && imgOf(id) ? `<img class="iphoto" src="${imgOf(id)}" alt="">` : ""}${photoField("iph", id && imgOf(id) ? "📷 بدل الصورة" : "📷 صور المنتوج")}<p class="muted" style="margin:0">صور المنتوج على خلفية نقية وضو مزيان. الصورة كتبان فالبيع وفالكتالوج.</p></div>
    <div class="field"><span class="lbl">الأيقونة (كتبان إلا ما كانتش صورة)</span><div class="emojis">${EMOJIS.map((e) => `<button type="button" data-act="emo" data-v="${e}" aria-pressed="${it.icon === e}">${e}</button>`).join("")}</div><input type="hidden" id="iicon" name="iicon" value="${esc(it.icon || "")}"></div>
    <div id="iextra"></div><div class="field" id="istepsf"><label for="isteps">📝 طريقة التحضير (Les étapes) · كل مرحلة فسطر</label><textarea id="isteps" name="isteps" rows="8" style="border-radius:12px;border:2px solid var(--line);padding:10px;font:inherit;line-height:1.6" placeholder="1. سخن الحليب مع نص السكر&#10;2. خلط الصفار مع السكر والمايزينا&#10;3. ...">${esc(it.steps || "")}</textarea></div>${errP}<button class="btn primary block" type="submit">✅ حفظ</button>${id ? it.active === false ? '<button type="button" class="btn block" data-act="restore" data-id="' + id + '">✅ رجع أكتيف</button>' : '<button type="button" class="btn block" id="idel">🗄️ أرشيف (ديزاكتيفي)</button>' : ""}`, async (f) => {
-    var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E;
+    var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E, _F;
     const name = f.iname.value.trim();
     if (!name) return ferr("كتب السمية.");
     const kind = f.ikind.value;
@@ -20546,46 +20609,47 @@ function sheetItem(id) {
       if (kind === "final") {
         if (f.isgoal) doc.sgoal = num(f.isgoal.value) || 0;
         doc.vmin = num((_h = f.ivmin) == null ? void 0 : _h.value) || 0;
-        doc.vqty = num((_i = f.ivqty) == null ? void 0 : _i.value) || 0;
-        doc.lmin = f.ilmin ? num(f.ilmin.value) || 0 : +((_j = S.items[id]) == null ? void 0 : _j.lmin) || 0;
-        doc.lcoef = f.ilcoef ? num(f.ilcoef.value) || 0 : +((_k = S.items[id]) == null ? void 0 : _k.lcoef) || 0;
-        doc.bakedG = num((_l = f.ibaked) == null ? void 0 : _l.value) || 0;
-        doc.dmin = num((_m = f.idmin) == null ? void 0 : _m.value) || 0;
-        doc.fstep = num((_n = f.ifstep) == null ? void 0 : _n.value) || 0;
-        doc.cntMin = num((_o = f.icmin) == null ? void 0 : _o.value) || 0;
-        doc.cntMax = num((_p = f.icmax) == null ? void 0 : _p.value) || 0;
-        if (doc.cntMin > 0 && ((_r = (_q = doc.recipe) == null ? void 0 : _q.lines) == null ? void 0 : _r.length) === 1 && ((_s = S.items[doc.recipe.lines[0].item]) == null ? void 0 : _s.kind) === "semi") {
+        doc.smin = num((_i = f.ismin) == null ? void 0 : _i.value) || 0;
+        doc.vqty = num((_j = f.ivqty) == null ? void 0 : _j.value) || 0;
+        doc.lmin = f.ilmin ? num(f.ilmin.value) || 0 : +((_k = S.items[id]) == null ? void 0 : _k.lmin) || 0;
+        doc.lcoef = f.ilcoef ? num(f.ilcoef.value) || 0 : +((_l = S.items[id]) == null ? void 0 : _l.lcoef) || 0;
+        doc.bakedG = num((_m = f.ibaked) == null ? void 0 : _m.value) || 0;
+        doc.dmin = num((_n = f.idmin) == null ? void 0 : _n.value) || 0;
+        doc.fstep = num((_o = f.ifstep) == null ? void 0 : _o.value) || 0;
+        doc.cntMin = num((_p = f.icmin) == null ? void 0 : _p.value) || 0;
+        doc.cntMax = num((_q = f.icmax) == null ? void 0 : _q.value) || 0;
+        if (doc.cntMin > 0 && ((_s = (_r = doc.recipe) == null ? void 0 : _r.lines) == null ? void 0 : _s.length) === 1 && ((_t = S.items[doc.recipe.lines[0].item]) == null ? void 0 : _t.kind) === "semi") {
           const L0 = doc.recipe.lines[0], src = S.items[L0.item];
           doc.recipe.yield = 1;
           L0.unit = src.unit;
           L0.qty = Math.round(yld(src) / doc.cntMin * 1e8) / 1e8;
         }
-        doc.cat = f.icat ? f.icat.value : ((_t = S.items[id]) == null ? void 0 : _t.cat) || "";
+        doc.cat = f.icat ? f.icat.value : ((_u = S.items[id]) == null ? void 0 : _u.cat) || "";
       }
       doc.pack = kind === "final" ? plines.filter((l) => l.item && +l.qty > 0).map((l) => ({ item: l.item, qty: +l.qty })) : [];
-      doc.stage = kind === "semi" ? ((_u = f.istage) == null ? void 0 : _u.value) || "inter" : "";
-      doc.frz = ((_v = f.ifrz) == null ? void 0 : _v.value) === "1";
+      doc.stage = kind === "semi" ? ((_v = f.istage) == null ? void 0 : _v.value) || "inter" : "";
+      doc.frz = ((_w = f.ifrz) == null ? void 0 : _w.value) === "1";
       if (kind === "semi") {
-        doc.smin = num((_w = f.ismin) == null ? void 0 : _w.value) || 0;
-        doc.smax = num((_x = f.ismax) == null ? void 0 : _x.value) || 0;
-        doc.step = ((_y = f.istep) == null ? void 0 : _y.value) || null;
-        const lv = (_z = f.ilead) == null ? void 0 : _z.value.trim();
+        doc.smin = num((_x = f.ismin) == null ? void 0 : _x.value) || 0;
+        doc.smax = num((_y = f.ismax) == null ? void 0 : _y.value) || 0;
+        doc.step = ((_z = f.istep) == null ? void 0 : _z.value) || null;
+        const lv = (_A = f.ilead) == null ? void 0 : _A.value.trim();
         doc.lead = lv === "" || lv == null ? null : Math.max(0, num(lv) || 0);
       }
-      doc.frzDays = doc.frz ? num((_A = f.ifrzd) == null ? void 0 : _A.value) || 0 : 0;
-      doc.recipe = __spreadProps(__spreadValues({ yield: isW(f.iunit.value) ? recW(lines.filter((l) => l.item && +l.qty > 0), f.iunit.value).w || 1 : num(f.iyield.value) || 1, auto: isW(f.iunit.value) }, isW(f.iunit.value) && (num((_B = f.iyp) == null ? void 0 : _B.value) || 100) !== 100 ? { yp: num(f.iyp.value) } : {}), { lines: lines.filter((l) => l.item && +l.qty > 0).map((l) => ({ item: l.item, qty: +l.qty, unit: l.unit || iunit(l.item) })) });
+      doc.frzDays = doc.frz ? num((_B = f.ifrzd) == null ? void 0 : _B.value) || 0 : 0;
+      doc.recipe = __spreadProps(__spreadValues({ yield: isW(f.iunit.value) ? recW(lines.filter((l) => l.item && +l.qty > 0), f.iunit.value).w || 1 : num(f.iyield.value) || 1, auto: isW(f.iunit.value) }, isW(f.iunit.value) && (num((_C = f.iyp) == null ? void 0 : _C.value) || 100) !== 100 ? { yp: num(f.iyp.value) } : {}), { lines: lines.filter((l) => l.item && +l.qty > 0).map((l) => ({ item: l.item, qty: +l.qty, unit: l.unit || iunit(l.item) })) });
     }
     const old = id ? S.items[id] : null;
     doc.photo = (old == null ? void 0 : old.photo) || null;
     doc.photoData = (old == null ? void 0 : old.photoData) || null;
-    if (PHOTO_REQ && kind === "final" && !((_C = PH.iph) == null ? void 0 : _C.length) && !doc.photo && !doc.photoData) return ferr("📷 المنتوج المفيني خاصو صورة قبل ما تحفظ.");
+    if (PHOTO_REQ && kind === "final" && !((_D = PH.iph) == null ? void 0 : _D.length) && !doc.photo && !doc.photoData) return ferr("📷 المنتوج المفيني خاصو صورة قبل ما تحفظ.");
     busy(f, true);
     try {
-      if ((_D = PH.iph) == null ? void 0 : _D.length) {
+      if ((_E = PH.iph) == null ? void 0 : _E.length) {
         const src = PH.iph[PH.iph.length - 1];
         let as = null;
         try {
-          as = ((_E = window.claude) == null ? void 0 : _E.use) ? await window.claude.use("assets") : null;
+          as = ((_F = window.claude) == null ? void 0 : _F.use) ? await window.claude.use("assets") : null;
         } catch (_) {
         }
         if (as) {
@@ -20600,7 +20664,7 @@ function sheetItem(id) {
       }
       const ref = id ? db.doc("items/" + id) : db.collection("items").doc();
       if (id && S.items[id]) {
-        const _F = S.items[id], { id: _x2 } = _F, old2 = __objRest(_F, ["id"]);
+        const _G = S.items[id], { id: _x2 } = _G, old2 = __objRest(_G, ["id"]);
         for (const k in old2) if (!(k in doc)) doc[k] = old2[k];
       }
       doc.updBy = meName();
@@ -20727,7 +20791,7 @@ function sheetItem(id) {
       if (!it.ws) it.ws = "w1";
       const ws = it.ws;
       const cands = [...itemsArr(), ...lines.map((l) => S.items[l.item]).filter((x) => x && x.active === false)].filter((i, k, a) => a.indexOf(i) === k && i.id !== id && (i.kind === "raw" || i.kind === "semi" && i.ws === ws && !(id && uses(i.id, id))));
-      ex.innerHTML = `${choice("iws", "الورشة", WS.map((x) => ({ v: x.id, l: x.name, i: x.i })), ws, 3)}${kind === "semi" ? choice("istage", "النوع", [{ v: "inter", l: "منتوج ميز أون بلاس · Mise en place (بيسكوي، كريمة، كادر، عجين...)", i: "🥣" }, { v: "pre", l: "منتوج ممفينيش · Non fini (ترونش ممفينيش...)", i: "🧊" }], it.stage === "pre" ? "pre" : "inter", 2) : ""}<div class="box" style="gap:6px">${choice("ifrz", "❄️ هاد المنتوج يمكن يدخل للكونجيلاتور؟", [{ v: "0", l: "لا", i: "🚫" }, { v: "1", l: "إيه، إلا بغينا", i: "❄️" }], it.frz ? "1" : "0", 2)}${it.frz ? fld("ifrzd", "⛔ شحال كيبقى مزيان فالكونجيلاتور؟ (بالأيام)", `<input id="ifrzd" name="ifrzd" class="big-in" inputmode="decimal" value="${it.frzDays ? fmt(it.frzDays) : ""}" placeholder="مثلاً 30">`) : ""}${kind === "semi" ? choice("istep", "🧭 المرحلة ديال الإنتاج (كل مرحلة فنهار بوحدها)", [{ v: "", l: "بلا مرحلة", i: "➖" }, { v: "cuis", l: "الطياب", i: "🔥" }, { v: "crem", l: "الكريمات والحشوات", i: "🥄" }, { v: "mont", l: "المونطاج", i: "🧱" }, { v: "coup", l: "التقطيع", i: "🔪" }], it.step || "", 3) : ""}${kind === "semi" ? `<div class="two">${fld("ismin", "⚖️ المخزون الأدنى (ديما خاص يكون)", `<input id="ismin" name="ismin" class="big-in" inputmode="decimal" value="${+it.smin > 0 ? fmt(it.smin) : ""}" placeholder="مثلاً 1">`)}${fld("ismax", "🔝 المخزون الأقصى", `<input id="ismax" name="ismax" class="big-in" inputmode="decimal" value="${+it.smax > 0 ? fmt(it.smax) : ""}" placeholder="مثلاً 2">`)}</div>` : ""}${kind === "semi" ? fld("ilead", "⏳ كيتصاوب قبل بشحال من نهار من الاستعمال ديالو؟ (0 = نفس النهار · العادي 1)", `<input id="ilead" name="ilead" class="big-in" inputmode="decimal" value="${it.lead != null && it.lead !== "" ? fmt(it.lead) : ""}" placeholder="${it.split ? 0 : 1}">`) : ""}</div>${kind === "final" ? `<div class="two">${fld("ivmin", "🪟 نبه البائعة ملي يبقى (فالفيترينة)", `<input id="ivmin" name="ivmin" class="big-in" inputmode="decimal" value="${it.vmin ? fmt(it.vmin) : ""}" placeholder="مثلاً 5">`)}${fld("ivqty", "🔁 كمية الشارج المعتادة", `<input id="ivqty" name="ivqty" class="big-in" inputmode="decimal" value="${it.vqty ? fmt(it.vqty) : ""}" placeholder="مثلاً 20">`)}</div>${fld("ibarcode", "🔫 الباركود (اختياري)", `<input id="ibarcode" name="ibarcode" class="big-in" inputmode="numeric" data-bc="1" value="${esc(it.barcode || "")}" placeholder="سكاني ولا كتب الرقم" autocomplete="off">`)}${fld("isgoal", "🎯 هدف البيع فالنهار (حبات · لكل لاكيس)", `<input id="isgoal" name="isgoal" class="big-in" inputmode="decimal" value="${it.sgoal ? fmt(it.sgoal) : ""}" placeholder="مثلاً 30">`)}` : ""}${kind === "final" ? fld("ifstep", "🧊 كيتفينا بمضاعفات ديال (اختياري · مثلاً 10: إلا طلبو 5 كيتفيناو 10 و5 كيبقاو فالمخزون)", `<input id="ifstep" name="ifstep" class="big-in" inputmode="decimal" value="${+it.fstep > 0 ? fmt(it.fstep) : ""}" placeholder="فارغ = قد ما تطلب">`) : ""}${kind === "final" ? fld("idmin", "🗓️ أقل كمية فالنهار (للبرنامج الأوتوماتيكي، مزيان للمنتوجات الجداد)", `<input id="idmin" name="idmin" class="big-in" inputmode="decimal" value="${it.dmin ? fmt(it.dmin) : ""}" placeholder="مثلاً 10">`) : ""}${kind === "final" ? `<div class="two">${fld("icmin", "📏 أقل عدد من الروسيطة (للتكلفة)", `<input id="icmin" name="icmin" class="big-in" inputmode="decimal" value="${it.cntMin ? fmt(it.cntMin) : ""}" placeholder="مثلاً 46">`)}${fld("icmax", "📏 أكثر عدد", `<input id="icmax" name="icmax" class="big-in" inputmode="decimal" value="${it.cntMax ? fmt(it.cntMax) : ""}" placeholder="مثلاً 50">`)}</div><p class="muted" style="margin:0">إلا دخلتي «أقل عدد»، الكمية من النصف مصنع فالوصفة كتولي 1 ÷ هاد العدد (التكلفة محسوبة على الأقل باش تكون مضمونة).</p>` : ""}${kind === "final" ? (() => {
+      ex.innerHTML = `${choice("iws", "الورشة", WS.map((x) => ({ v: x.id, l: x.name, i: x.i })), ws, 3)}${kind === "semi" ? choice("istage", "النوع", [{ v: "inter", l: "منتوج ميز أون بلاس · Mise en place (بيسكوي، كريمة، كادر، عجين...)", i: "🥣" }, { v: "pre", l: "منتوج ممفينيش · Non fini (ترونش ممفينيش...)", i: "🧊" }], it.stage === "pre" ? "pre" : "inter", 2) : ""}<div class="box" style="gap:6px">${choice("ifrz", "❄️ هاد المنتوج يمكن يدخل للكونجيلاتور؟", [{ v: "0", l: "لا", i: "🚫" }, { v: "1", l: "إيه، إلا بغينا", i: "❄️" }], it.frz ? "1" : "0", 2)}${it.frz ? fld("ifrzd", "⛔ شحال كيبقى مزيان فالكونجيلاتور؟ (بالأيام)", `<input id="ifrzd" name="ifrzd" class="big-in" inputmode="decimal" value="${it.frzDays ? fmt(it.frzDays) : ""}" placeholder="مثلاً 30">`) : ""}${kind === "semi" ? choice("istep", "🧭 المرحلة ديال الإنتاج (كل مرحلة فنهار بوحدها)", [{ v: "", l: "بلا مرحلة", i: "➖" }, { v: "cuis", l: "الطياب", i: "🔥" }, { v: "crem", l: "الكريمات والحشوات", i: "🥄" }, { v: "mont", l: "المونطاج", i: "🧱" }, { v: "coup", l: "التقطيع", i: "🔪" }], it.step || "", 3) : ""}${kind === "semi" ? `<div class="two">${fld("ismin", "⚖️ المخزون الأدنى (ديما خاص يكون)", `<input id="ismin" name="ismin" class="big-in" inputmode="decimal" value="${+it.smin > 0 ? fmt(it.smin) : ""}" placeholder="مثلاً 1">`)}${fld("ismax", "🔝 المخزون الأقصى", `<input id="ismax" name="ismax" class="big-in" inputmode="decimal" value="${+it.smax > 0 ? fmt(it.smax) : ""}" placeholder="مثلاً 2">`)}</div>` : ""}${kind === "semi" ? fld("ilead", "⏳ كيتصاوب قبل بشحال من نهار من الاستعمال ديالو؟ (0 = نفس النهار · العادي 1)", `<input id="ilead" name="ilead" class="big-in" inputmode="decimal" value="${it.lead != null && it.lead !== "" ? fmt(it.lead) : ""}" placeholder="${it.split ? 0 : 1}">`) : ""}</div>${kind === "final" ? `<div class="two">${fld("ivmin", "🪟 نبه البائعة ملي يبقى (فالفيترينة)", `<input id="ivmin" name="ivmin" class="big-in" inputmode="decimal" value="${it.vmin ? fmt(it.vmin) : ""}" placeholder="مثلاً 5">`)}${fld("ismin", "⏳ نبه ملي يقرب يسالي فالمحل (القطع)", `<input id="ismin" name="ismin" class="big-in" inputmode="decimal" value="${it.smin ? fmt(it.smin) : ""}" placeholder="أوتوماتيك">`)}${fld("ivqty", "🔁 كمية الشارج المعتادة", `<input id="ivqty" name="ivqty" class="big-in" inputmode="decimal" value="${it.vqty ? fmt(it.vqty) : ""}" placeholder="مثلاً 20">`)}</div>${fld("ibarcode", "🔫 الباركود (اختياري)", `<input id="ibarcode" name="ibarcode" class="big-in" inputmode="numeric" data-bc="1" value="${esc(it.barcode || "")}" placeholder="سكاني ولا كتب الرقم" autocomplete="off">`)}${fld("isgoal", "🎯 هدف البيع فالنهار (حبات · لكل لاكيس)", `<input id="isgoal" name="isgoal" class="big-in" inputmode="decimal" value="${it.sgoal ? fmt(it.sgoal) : ""}" placeholder="مثلاً 30">`)}` : ""}${kind === "final" ? fld("ifstep", "🧊 كيتفينا بمضاعفات ديال (اختياري · مثلاً 10: إلا طلبو 5 كيتفيناو 10 و5 كيبقاو فالمخزون)", `<input id="ifstep" name="ifstep" class="big-in" inputmode="decimal" value="${+it.fstep > 0 ? fmt(it.fstep) : ""}" placeholder="فارغ = قد ما تطلب">`) : ""}${kind === "final" ? fld("idmin", "🗓️ أقل كمية فالنهار (للبرنامج الأوتوماتيكي، مزيان للمنتوجات الجداد)", `<input id="idmin" name="idmin" class="big-in" inputmode="decimal" value="${it.dmin ? fmt(it.dmin) : ""}" placeholder="مثلاً 10">`) : ""}${kind === "final" ? `<div class="two">${fld("icmin", "📏 أقل عدد من الروسيطة (للتكلفة)", `<input id="icmin" name="icmin" class="big-in" inputmode="decimal" value="${it.cntMin ? fmt(it.cntMin) : ""}" placeholder="مثلاً 46">`)}${fld("icmax", "📏 أكثر عدد", `<input id="icmax" name="icmax" class="big-in" inputmode="decimal" value="${it.cntMax ? fmt(it.cntMax) : ""}" placeholder="مثلاً 50">`)}</div><p class="muted" style="margin:0">إلا دخلتي «أقل عدد»، الكمية من النصف مصنع فالوصفة كتولي 1 ÷ هاد العدد (التكلفة محسوبة على الأقل باش تكون مضمونة).</p>` : ""}${kind === "final" ? (() => {
         const cs = catsOf(ws);
         return cs.length ? choice("icat", "🏷️ الفئة", [...cs.map((c) => ({ v: c, l: c, i: "🏷️" })), { v: "", l: "بلا فئة", i: "📦" }], cs.includes(it.cat) ? it.cat : "", 2) : "";
       })() : ""}${kind === "final" && !isW(f.iunit.value) ? fld("ibaked", "⚖️ وزن القطعة من بعد الطهي (غ، اختياري: للقيمة الغذائية)", `<input id="ibaked" name="ibaked" class="big-in" inputmode="decimal" value="${it.bakedG ? fmt(it.bakedG) : ""}" placeholder="وزنها ملي تبرد">`) : ""}${kind === "final" ? allocOf(ws) === "time" ? fld("ilmin", "⏱️ وقت الخدمة لكل " + esc(f.iunit.value) + " (بالدقائق)", `<input id="ilmin" name="ilmin" class="big-in" inputmode="decimal" value="${it.lmin ? fmt(it.lmin) : ""}" placeholder="مثلاً 0.5">`) : fld("ilcoef", "💪 معامل الخدمة (1 = عادي · 1.5 ولا 2 = كياخد خدمة كثر · 0.5 = ساهل)", `<input id="ilcoef" name="ilcoef" class="big-in" inputmode="decimal" value="${it.lcoef ? fmt(it.lcoef) : ""}" placeholder="1">`) : ""}${kind === "final" ? isMgr() ? moneyIn("iprice", "💰 ثمن البيع (حبة وحدة)", it.price ? fmt(it.price) : "") + `<div class="two">${moneyIn("iprice2", "2️⃣ ثمن الحبة إلا شرا 2 (اختياري)", it.price2 ? fmt(it.price2) : "")}${moneyIn("iprice3", "3️⃣ ثمن الحبة إلا شرا 3 ولا كثر (اختياري)", it.price3 ? fmt(it.price3) : "")}</div><div id="pxadv">${it.id ? pxAdvice(it, it.price, 0, 0) : ""}</div>` : `<div class="stat" style="background:var(--bg)"><span>💰 ثمن البيع (كيحددو المسير)</span><b>${money(it.price)}</b></div><input type="hidden" id="iprice" name="iprice" value="${it.price || ""}">` : ""}
