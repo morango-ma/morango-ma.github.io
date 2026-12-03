@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261129094605" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261203122008" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -12931,24 +12931,38 @@ const fk = (v) => {
 };
 const dLbl = (d) => d.slice(8) + "/" + d.slice(5, 7);
 const tipA = (h) => `data-tip="${esc(h)}"`;
-function dashDays(from) {
+function dashDays(from, to) {
   const out = [];
   const d = /* @__PURE__ */ new Date(from + "T12:00:00");
-  const t = today();
+  const t = to || today();
   while (dstr(d) <= t) {
     out.push(dstr(d));
     d.setDate(d.getDate() + 1);
   }
   return out;
 }
+const DPERIODS = [{ id: "today", name: "اليوم", i: "☀️" }, { id: "yday", name: "البارح", i: "🌙" }, { id: "2", name: "يومين", i: "📅" }, { id: "7", name: "7 أيام", i: "📅" }, { id: "month", name: "هاد الشهر", i: "🗓️" }, { id: "30", name: "30 يوم", i: "📆" }, { id: "custom", name: "فترة نختارها", i: "✏️" }];
+function dashRange(D) {
+  if (D.per === "yday") {
+    const y = daysAgo(1);
+    return { from: y, to: y };
+  }
+  if (D.per === "custom") {
+    const a = D.cf || daysAgo(6), b = D.ct || today();
+    return a <= b ? { from: a, to: b } : { from: b, to: a };
+  }
+  return { from: perRange(D.per).from, to: today() };
+}
+const dashKey = (D) => D.per + (D.per === "custom" ? "|" + (D.cf || "") + "|" + (D.ct || "") : "");
 async function loadDash() {
   const D = S.dash;
-  const { from } = perRange(D.per);
+  const { from, to } = dashRange(D);
+  const key = dashKey(D);
   D.loading = true;
   render();
   try {
     const [sh, op] = await Promise.all([db.collection("shifts").where("date", ">=", from).get(), db.collection("ops").where("date", ">=", from).get()]);
-    D.data = { per: D.per, from, shifts: sh.docs.map((d) => d.data()), ops: op.docs.map((d) => d.data()), ts: Date.now() };
+    D.data = { per: key, from, to, shifts: sh.docs.map((d) => d.data()).filter((x) => !x.date || x.date <= to), ops: op.docs.map((d) => d.data()).filter((x) => !x.date || x.date <= to), ts: Date.now() };
   } catch (e) {
     D.data = null;
     toast("ما قدرناش نحملو المعطيات", true);
@@ -12957,7 +12971,7 @@ async function loadDash() {
   render();
 }
 function computeDash() {
-  const D = S.dash, X = D.data, days = dashDays(X.from), fp = D.pos, fw = D.ws;
+  const D = S.dash, X = D.data, days = dashDays(X.from, X.to), fp = D.pos, fw = D.ws;
   const byDay = {}, byHour = Array(24).fill(0), byWs = {}, byIt = {};
   let rev = 0, cogs = 0, nT = 0;
   days.forEach((d) => byDay[d] = { p1: 0, p2: 0 });
@@ -13020,7 +13034,7 @@ function computeDash() {
       if (prodDay[d] > 0 || P) pay += dayPay(w, d).v;
     });
   });
-  const outs = S.outs.filter((o) => o.date >= X.from && (!fp || o.pos === fp) && (!fw || o.ws === fw));
+  const outs = S.outs.filter((o) => o.date >= X.from && o.date <= (X.to || today()) && (!fp || o.pos === fp) && (!fw || o.ws === fw));
   const oBy = {};
   outs.forEach((o) => {
     const b = oBy[o.item] || (oBy[o.item] = { n: 0, gap: 0, g: 0 });
@@ -13189,8 +13203,11 @@ function vDash() {
   if (!isMgr()) return emptyB("🔒", "غير للمسير والمشرف العام.");
   S.dash = S.dash || { per: "7", pos: "", ws: "", tbl: {}, sort: "rev" };
   const D = S.dash;
-  const head = `<h1>📊 لوحة القيادة</h1>${chipsHtml(PERIODS, D.per, "dper")}${chipsHtml([{ id: "", name: "جوج المحلات", i: "🏪" }, ...POS.map((p) => ({ id: p.id, name: p.name, i: "🛍️" }))], D.pos, "dpos")}${chipsHtml([{ id: "", name: "كل الورشات", i: "🏭" }, ...WS], D.ws, "dws")}`;
-  if (!D.data || D.data.per !== D.per) {
+  const head = `<h1>📊 لوحة القيادة</h1>${chipsHtml(DPERIODS, D.per, "dper")}${D.per === "custom" ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0"><label class="muted">من <input type="date" data-act="dcf" value="${D.cf || daysAgo(6)}" max="${today()}" style="padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:inherit"></label><label class="muted">حتى <input type="date" data-act="dct" value="${D.ct || today()}" max="${today()}" style="padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:inherit"></label></div>` : ""}${(() => {
+    const r = dashRange(D);
+    return `<p class="muted" style="margin:0">📅 ${r.from === r.to ? r.from.split("-").reverse().join("/") : r.from.split("-").reverse().join("/") + " ← " + r.to.split("-").reverse().join("/")}</p>`;
+  })()}${chipsHtml([{ id: "", name: "جوج المحلات", i: "🏪" }, ...POS.map((p) => ({ id: p.id, name: p.name, i: "🛍️" }))], D.pos, "dpos")}${chipsHtml([{ id: "", name: "كل الورشات", i: "🏭" }, ...WS], D.ws, "dws")}`;
+  if (!D.data || D.data.per !== dashKey(D)) {
     if (!D.loading) setTimeout(loadDash, 0);
     return head + emptyB("⏳", "كنحسبو...");
   }
@@ -17401,11 +17418,16 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && DP) dpClose();
 });
 document.addEventListener("change", (e) => {
-  var _a, _b;
+  var _a, _b, _c, _d, _e, _f;
   if (((_b = (_a = e.target) == null ? void 0 : _a.dataset) == null ? void 0 : _b.act) === "otdayi" && e.target.value) {
     S.otDay = e.target.value;
     render();
     return;
+  }
+  if ((((_d = (_c = e.target) == null ? void 0 : _c.dataset) == null ? void 0 : _d.act) === "dcf" || ((_f = (_e = e.target) == null ? void 0 : _e.dataset) == null ? void 0 : _f.act) === "dct") && e.target.value && S.dash) {
+    S.dash[e.target.dataset.act === "dcf" ? "cf" : "ct"] = e.target.value;
+    S.dash.data = null;
+    render();
   }
 });
 document.addEventListener("change", (e) => {
@@ -21452,6 +21474,10 @@ const ACT = {
     S.dash.per = el.dataset.id;
     S.dash.data = null;
     render();
+  },
+  dcf: () => {
+  },
+  dct: () => {
   },
   dpos: (el) => {
     S.dash.pos = el.dataset.id;
