@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261203122008" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261203162511" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -9604,15 +9604,24 @@ async function receiptBlob(sh, t, copy) {
     }
     line();
     {
-      const sv = t.lines.reduce((a, l) => {
+      const SV = {};
+      t.lines.forEach((l) => {
+        var _a2, _b2;
         const ob = offBase(l);
-        return a + (ob ? (ob - l.price) * l.qty : 0);
-      }, 0);
-      if (sv > 1e-3) {
-        center("🎁 عرض " + OFFER_N.vien + " · اقتاصدتي " + money(sv), Math.round(F * 1.05), true);
+        if (!ob) return;
+        const g = ((_b2 = (_a2 = S.items[l.item]) == null ? void 0 : _a2.offer) == null ? void 0 : _b2.g) || "vien";
+        SV[g] = (SV[g] || 0) + (ob - l.price) * l.qty;
+      });
+      const gsv = Object.entries(SV).filter(([, v]) => v > 1e-3);
+      if (gsv.length) {
+        const cnt = Object.fromEntries(t.lines.map((l) => [l.item, l.qty]));
+        gsv.forEach(([g, v]) => {
+          center("🎁 عرض " + (OFFER_N[g] || "") + " · اقتاصدتي " + money(v), Math.round(F * 1.05), true);
+          const nv = offerCount(g, cnt), tv = OFFER_T[g];
+          if (tv && nv < tv[1]) center("💡 خود " + fmt(tv[1]) + " حبات ولا كثر من " + (OFFER_N[g] || "") + " وتاخد أرخص ثمن", Math.round(F * 0.78), false);
+        });
+        if (gsv.length > 1) center("🎁 المجموع اللي اقتاصدتي: " + money(gsv.reduce((a, [, v]) => a + v, 0)), Math.round(F * 0.95), true);
         center("😋 استافد منهم وزيد خود شي حاجة زوينة", Math.round(F * 0.85), false);
-        const nv = offerCount("vien", Object.fromEntries(t.lines.map((l) => [l.item, l.qty]))), tv = OFFER_T.vien;
-        if (nv < tv[1]) center("💡 خود " + fmt(tv[1]) + " حبات ولا كثر من الفيينوازري وتاخد أرخص ثمن", Math.round(F * 0.78), false);
         gap(4);
       }
     }
