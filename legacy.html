@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204144221" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204145257" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -17426,6 +17426,22 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && DP) dpClose();
 });
+document.addEventListener("input", (e) => {
+  var _a;
+  if (((_a = e.target) == null ? void 0 : _a.id) === "evq" && S.evr) {
+    S.evr.q = e.target.value;
+    const p = e.target.selectionStart;
+    render();
+    const n = document.getElementById("evq");
+    if (n) {
+      n.focus();
+      try {
+        n.setSelectionRange(p, p);
+      } catch (_) {
+      }
+    }
+  }
+});
 document.addEventListener("change", (e) => {
   var _a, _b, _c, _d, _e, _f;
   if (((_b = (_a = e.target) == null ? void 0 : _a.dataset) == null ? void 0 : _b.act) === "otdayi" && e.target.value) {
@@ -17645,12 +17661,36 @@ function sheetVmin() {
     }
   );
 }
+function evFind(txt) {
+  var _a;
+  const L = ((_a = S.evr) == null ? void 0 : _a.list) || [];
+  const m = String(txt || "").trim().toUpperCase().match(/([A-Z0-9]{6})\s*$/);
+  const c = m ? m[1] : "";
+  return L.find((x) => (x.code || "").toUpperCase() === c);
+}
+function evArrive(x) {
+  if (!x) return toast("❌ ما لقيتش هاد التيكي", true);
+  openSheet("🎟️ " + esc(x.name), `<div class="alert ${x.arrived ? "warn" : "good"}" style="cursor:default"><div class="lead"><span class="em">${x.arrived ? "⚠️" : "✅"}</span><div><b>${esc(x.name)} · 👥 ${fmt(x.people || 1)}</b><div class="muted">الكود ${esc(x.code || "")} · <span style="direction:ltr">${esc(x.phone)}</span>${x.wa ? " · واتساب ✅" : ""}</div>${x.arrived ? `<div><b>دخل من قبل ${x.arrTs ? hm(x.arrTs) : ""}</b></div>` : ""}</div></div></div>${x.arrived ? "" : '<button class="btn primary block" type="submit">✅ وصل · دخلو</button>'}`, async (f) => {
+    busy(f, true);
+    try {
+      const t = Date.now();
+      await db.doc("evreg/" + x.id).update({ arrived: true, arrTs: t, arrBy: meName() });
+      x.arrived = true;
+      x.arrTs = t;
+      closeSheet();
+      toast("✅ مرحبا " + x.name);
+      render();
+    } catch (e) {
+      fail(f, e);
+    }
+  });
+}
 function vEvReg() {
   const E = S.evr = S.evr || {};
   if (!E.loaded && !E.loading) {
     E.loading = true;
-    db.collection("evreg").get().then((q) => {
-      E.list = q.docs.map((d) => __spreadValues({ id: d.id }, d.data())).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    db.collection("evreg").get().then((q2) => {
+      E.list = q2.docs.map((d) => __spreadValues({ id: d.id }, d.data())).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       E.loaded = true;
       E.loading = false;
       render();
@@ -17660,13 +17700,17 @@ function vEvReg() {
     });
     return emptyB("⏳", "كنحملو التسجيلات…");
   }
-  const L = E.list || [];
-  const ppl = L.reduce((a, x) => a + (+x.people || 1), 0);
+  const q = (E.q || "").trim().toLowerCase();
+  const A = E.list || [];
+  const L = q ? A.filter((x) => ((x.name || "") + " " + (x.phone || "") + " " + (x.code || "")).toLowerCase().includes(q)) : A;
+  const ppl = A.reduce((a, x) => a + (+x.people || 1), 0), arr = A.filter((x) => x.arrived), arrP = arr.reduce((a, x) => a + (+x.people || 1), 0), waN = A.filter((x) => x.wa).length;
   const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "event.html";
   return `<section class="card"><div class="head"><h2>🎟️ التسجيلات · عرض الشافات</h2><button class="link" data-act="evrr">حدث</button></div>
-   <div class="stats"><div class="stat"><span>🧾 التسجيلات</span><b>${L.length}</b></div><div class="stat"><span>👥 الأشخاص</span><b>${ppl}</b></div></div>
-   <p class="muted" style="margin:0">🔗 رابط التسجيل (حطو فإنستغرام): <b style="direction:ltr;display:inline-block">${esc(link)}</b> <button class="btn small" data-act="evcopy" data-id="${esc(link)}">📋 نسخ</button></p>
-   ${L.length ? `<div style="overflow:auto"><table class="tbl" style="width:100%"><thead><tr><th style="text-align:start">السمية</th><th>التيليفون</th><th>👥</th><th>وقتاش</th></tr></thead><tbody>${L.map((x) => `<tr style="border-top:1px solid var(--line)"><td>${esc(x.name)}</td><td style="direction:ltr;text-align:center"><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td><td style="text-align:center"><b>${fmt(x.people || 1)}</b></td><td class="muted" style="text-align:center;white-space:nowrap">${x.ts ? dhm(x.ts) : ""}</td></tr>`).join("")}</tbody></table></div>` : emptyB("🎟️", "مازال حتى واحد ما تسجل.")}</section>`;
+   <div class="stats"><div class="stat"><span>🧾 التسجيلات</span><b>${A.length}</b></div><div class="stat"><span>👥 الأشخاص</span><b>${ppl}</b></div><div class="stat"><span>✅ وصلو</span><b>${arr.length}</b><span class="muted">${arrP} شخص</span></div><div class="stat"><span>📱 فيهم واتساب</span><b>${waN}</b></div></div>
+   <button class="btn primary block" data-act="evscan">📷 سكاني التيكي ديال الكليان</button>
+   <input class="big-in" id="evq" type="search" placeholder="🔍 قلب بالسمية، الرقم ولا الكود" value="${esc(E.q || "")}" autocomplete="off">
+   <p class="muted" style="margin:0">🔗 رابط التسجيل: <b style="direction:ltr;display:inline-block">${esc(link)}</b> <button class="btn small" data-act="evcopy" data-id="${esc(link)}">📋 نسخ</button></p>
+   ${L.length ? `<div style="overflow:auto"><table class="tbl" style="width:100%"><thead><tr><th style="text-align:start">السمية</th><th>التيليفون</th><th>👥</th><th>الكود</th><th></th></tr></thead><tbody>${L.map((x) => `<tr style="border-top:1px solid var(--line)"><td>${esc(x.name)}<div class="muted" style="font-size:.75rem">${x.ts ? dhm(x.ts) : ""}</div></td><td style="direction:ltr;text-align:center;white-space:nowrap"><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>${x.wa ? ' <span title="واتساب">🟢</span>' : ""}</td><td style="text-align:center"><b>${fmt(x.people || 1)}</b></td><td style="text-align:center;direction:ltr;font-weight:800;letter-spacing:.1em">${esc(x.code || "")}</td><td style="text-align:center">${x.arrived ? `<span class="tag good">✅ ${x.arrTs ? hm(x.arrTs) : ""}</span>` : `<button class="btn small" data-act="evarr" data-id="${esc(x.id)}">✅ وصل</button>`}</td></tr>`).join("")}</tbody></table></div>` : emptyB("🎟️", A.length ? "ما لقيت حتى واحد." : "مازال حتى واحد ما تسجل.")}</section>`;
 }
 function vOutTable() {
   const d = S.otDay || today();
@@ -21536,6 +21580,11 @@ const ACT = {
   evrr: () => {
     S.evr = {};
     render();
+  },
+  evscan: () => scanCode((c) => evArrive(evFind(c))),
+  evarr: (el) => {
+    var _a;
+    return evArrive((((_a = S.evr) == null ? void 0 : _a.list) || []).find((x) => x.id === el.dataset.id));
   },
   evcopy: (el) => {
     try {
