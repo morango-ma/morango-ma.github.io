@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204133322" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204144221" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3270,7 +3270,7 @@ function draw() {
     if (!(S.kf.step === "msg" && $("#ktext") || S.kf.step === "cand" && $("#cname") || S.kf.step === "idle" && $(".attract"))) $("#main").innerHTML = vKiosk();
     return;
   }
-  const V = { outt: vOutTable, hist: vHist, needs: vNeeds, lots: vLots, dash: vDash, logi: vLogi, dayplan: vDayPlan, plan: vPlan, home: vHome, prod: vProd, send: vSend, pos: vPos, orders: vOrders, more: vMore, purchases: vPurchases, returns: vReturns, catalog: vCatalog, journal: vJournal, team: vTeam, loyalty: vLoyalty, report: vReport, charges: vCharges, gas: vGas, preqs: vPreqs, inv: vInv, workers: vWorkers, tickets: vTickets, feedback: vFeedback, posreqs: vPosreqs, cands: vCands, pack: vPack, vitrine: vVitrine, vehicle: vVehicle, devices: vDevices, pricing: vPricing, objectifs: vObjectifs, equip: vEquip, roster: vRoster, appfb: vAppFb, logins: vLogins, avis: vAvis, live: vLive, cam: vCam, retours: vRetours, dispatch: vDispatch, pxcheck: vPxCheck }[S.view] || vHome;
+  const V = { evreg: vEvReg, outt: vOutTable, hist: vHist, needs: vNeeds, lots: vLots, dash: vDash, logi: vLogi, dayplan: vDayPlan, plan: vPlan, home: vHome, prod: vProd, send: vSend, pos: vPos, orders: vOrders, more: vMore, purchases: vPurchases, returns: vReturns, catalog: vCatalog, journal: vJournal, team: vTeam, loyalty: vLoyalty, report: vReport, charges: vCharges, gas: vGas, preqs: vPreqs, inv: vInv, workers: vWorkers, tickets: vTickets, feedback: vFeedback, posreqs: vPosreqs, cands: vCands, pack: vPack, vitrine: vVitrine, vehicle: vVehicle, devices: vDevices, pricing: vPricing, objectifs: vObjectifs, equip: vEquip, roster: vRoster, appfb: vAppFb, logins: vLogins, avis: vAvis, live: vLive, cam: vCam, retours: vRetours, dispatch: vDispatch, pxcheck: vPxCheck }[S.view] || vHome;
   const y = window.scrollY;
   $("#main").innerHTML = V();
   window.scrollTo(0, y);
@@ -4705,7 +4705,7 @@ function homeTiles(arr) {
     T.push({ i: "↩️", l: "إرجاع غير المباع", a: "returnpos", c: sh ? 2 : 6 });
   }
   if (r === "admin" || r === "manager" || r === "seller") T.push({ i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 });
-  if (r === "admin" || r === "manager") T.push({ i: "⏰", l: "وقتاش سالا كل منتوج", a: "go", v: "outt", c: 2, b: 0 }, { i: "🎯", l: "مراقبة الأثمنة", a: "go", v: "pxcheck", c: 5, b: 0 }, { i: "🔁", l: "تحويل السلعة بين المحلات", a: "shopx", c: 4, b: xreqs().length });
+  if (r === "admin" || r === "manager") T.push({ i: "🎟️", l: "التسجيلات · عرض الشافات", a: "go", v: "evreg", c: 3, b: 0 }, { i: "⏰", l: "وقتاش سالا كل منتوج", a: "go", v: "outt", c: 2, b: 0 }, { i: "🎯", l: "مراقبة الأثمنة", a: "go", v: "pxcheck", c: 5, b: 0 }, { i: "🔁", l: "تحويل السلعة بين المحلات", a: "shopx", c: 4, b: xreqs().length });
   if (r === "prod" || r === "admin" || r === "manager") T.push({ i: "🏪", l: "لائحة الموردين", a: "sups", c: 6 });
   if (r === "prod") T.push({ i: "🔧", l: "طلب أدوات العمل (لورشة)", a: "newpreq", k: "tools", c: 2, b: 0 });
   if (r === "ws") T.push({ i: "🔧", l: "طلب أدوات العمل", a: "newpreq", k: "tools", c: 2, b: 0 }, { i: "⚙️", l: "المعدات ديال الورشة", v: "equip", c: 3, b: eqDue(me.loc) ? 1 : 0 });
@@ -17645,6 +17645,29 @@ function sheetVmin() {
     }
   );
 }
+function vEvReg() {
+  const E = S.evr = S.evr || {};
+  if (!E.loaded && !E.loading) {
+    E.loading = true;
+    db.collection("evreg").get().then((q) => {
+      E.list = q.docs.map((d) => __spreadValues({ id: d.id }, d.data())).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      E.loaded = true;
+      E.loading = false;
+      render();
+    }).catch(() => {
+      E.loading = false;
+      toast("ما قدرناش نحملو التسجيلات", true);
+    });
+    return emptyB("⏳", "كنحملو التسجيلات…");
+  }
+  const L = E.list || [];
+  const ppl = L.reduce((a, x) => a + (+x.people || 1), 0);
+  const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "event.html";
+  return `<section class="card"><div class="head"><h2>🎟️ التسجيلات · عرض الشافات</h2><button class="link" data-act="evrr">حدث</button></div>
+   <div class="stats"><div class="stat"><span>🧾 التسجيلات</span><b>${L.length}</b></div><div class="stat"><span>👥 الأشخاص</span><b>${ppl}</b></div></div>
+   <p class="muted" style="margin:0">🔗 رابط التسجيل (حطو فإنستغرام): <b style="direction:ltr;display:inline-block">${esc(link)}</b> <button class="btn small" data-act="evcopy" data-id="${esc(link)}">📋 نسخ</button></p>
+   ${L.length ? `<div style="overflow:auto"><table class="tbl" style="width:100%"><thead><tr><th style="text-align:start">السمية</th><th>التيليفون</th><th>👥</th><th>وقتاش</th></tr></thead><tbody>${L.map((x) => `<tr style="border-top:1px solid var(--line)"><td>${esc(x.name)}</td><td style="direction:ltr;text-align:center"><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td><td style="text-align:center"><b>${fmt(x.people || 1)}</b></td><td class="muted" style="text-align:center;white-space:nowrap">${x.ts ? dhm(x.ts) : ""}</td></tr>`).join("")}</tbody></table></div>` : emptyB("🎟️", "مازال حتى واحد ما تسجل.")}</section>`;
+}
 function vOutTable() {
   const d = S.otDay || today();
   const W = S.otWs || "";
@@ -21509,6 +21532,18 @@ const ACT = {
   otday: (el) => {
     S.otDay = el.dataset.id;
     render();
+  },
+  evrr: () => {
+    S.evr = {};
+    render();
+  },
+  evcopy: (el) => {
+    try {
+      navigator.clipboard.writeText(el.dataset.id);
+      toast("📋 تنسخ الرابط");
+    } catch (_) {
+      toast(el.dataset.id);
+    }
   },
   otdayi: () => {
   },
