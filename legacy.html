@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204211422" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204230046" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -10921,6 +10921,47 @@ function bdayCard(days = 7) {
   const y = today().slice(0, 4);
   return `<section class="card"><div class="head"><h2>🎂 أعياد الميلاد (${days} أيام الجايين)</h2><span class="tag acc">${u.length}</span></div><ul class="list">${u.map((x) => `<li><div class="lead"><span class="em">${x.n === 0 ? "🎉" : "🎂"}</span><div><b>${esc(x.b.who === "أنا" ? x.c.name || "زبون" : x.b.name || x.b.who)}</b><div class="muted">${x.b.who === "أنا" ? "الزبون براسو" : esc(x.b.who) + " ديال " + esc(x.c.name || "")} · ${x.b.d.split("-").reverse().join("/")} · ${x.n === 0 ? "<b>اليوم</b>" : x.n === 1 ? "غدا" : "من دابا " + x.n + " أيام"}</div></div></div>${x.b.sent === y ? '<span class="tag good">✅ تصيفطات</span>' : `<button class="btn small primary" data-act="bdwish" data-id="${x.c.id}" data-v="${x.i}">📲 واتساب</button>`}</li>`).join("")}</ul></section>`;
 }
+async function clientsVcf() {
+  if (!isMgr()) return;
+  const L = (S.clients || []).filter((c) => c.waOk && /^0[5-7]\d{8}$/.test(c.phone || "")).sort((a2, b) => (+b.visits || 0) - (+a2.visits || 0));
+  if (!L.length) return toast("ما كاين حتى رقم واتساب مأكد", true);
+  const esc2 = (t) => String(t || "").replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, " ");
+  const per = 250;
+  const txt = L.map((c, i) => {
+    const g = Math.floor(i / per) + 1;
+    const nm = "Morango L" + g + " · " + (c.name || "Client");
+    return ["BEGIN:VCARD", "VERSION:3.0", "FN:" + esc2(nm), "N:" + esc2(nm) + ";;;;", "TEL;TYPE=CELL:+212" + c.phone.slice(1), "NOTE:Morango club · " + (+c.visits || 0) + " visites", "END:VCARD"].join("\r\n");
+  }).join("\r\n") + "\r\n";
+  const name = "Morango-clients-whatsapp-" + today() + ".vcf";
+  const blob = new Blob([txt], { type: "text/vcard" });
+  try {
+    const fl = new File([blob], name, { type: "text/vcard" });
+    if (navigator.canShare && navigator.canShare({ files: [fl] })) {
+      try {
+        await navigator.share({ files: [fl], title: "Morango · contacts" });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+  } catch (_) {
+  }
+  if (window.MorangoNative && window.MorangoNative.saveFile) {
+    const b64 = btoa(unescape(encodeURIComponent(txt)));
+    const out = window.MorangoNative.saveFile(name, "text/vcard", b64);
+    if (String(out).startsWith("ok")) {
+      toast("📥 تحفظ فـ Download/Morango");
+      return;
+    }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast("📥 " + L.length + " رقم · " + Math.ceil(L.length / per) + " مجموعات (L1, L2…)");
+}
 function vLoyalty() {
   const L = LOY();
   const cl = S.clients;
@@ -10928,6 +10969,7 @@ function vLoyalty() {
    <p style="margin:0">🛍️ النقاط على كل منتوج: <b>${ptsRule()}</b><br>📱 كل تقييم فالطابليت = <b>${fmt(L.fbPts)} نقطة</b><br>🔒 ما كاين حتى خصم أوتوماتيكي: الخصم كيكون غير ملي المسير ولا المشرف كيصادق عليه.</p></section>
    <button type="button" class="alert acc" style="border:0;width:100%;text-align:start" onclick="sheetClubQR()"><div class="lead"><span class="em">📱</span><div><b>QR ديال التسجيل فالوفاء</b><div class="muted">الزبون كيسكاني وكيسجل راسو بوحدو · كل وصل فيه QR باش يزيد النقاط ليه</div></div></div><b>←</b></button>
    ${!isMgr() ? '<p class="muted">باش تزيد زبون للوفاء، ضغط على «⭐ زبون الوفاء» ملي كتخلص.</p>' : `<div class="stats"><div class="stat"><span>👥 الزبناء</span><b>${cl.length}</b></div><div class="stat"><span>🎁 النقاط عند الزبناء</span><b>${fmt(cl.reduce((s, c) => s + (+c.points || 0), 0))}</b></div></div>
+   <button class="btn block" onclick="clientsVcf()">📇 تصدير أرقام الواتساب (${cl.filter((c) => c.waOk).length}) · باش تصيفط ليهم رسالة</button>
    <section class="card"><div class="head"><h2>👥 لائحة الزبناء (${cl.length})</h2><span class="tag ${cl.some((c) => !c.waOk) ? "warn" : "good"}">📲 واتساب مأكد: ${cl.filter((c) => c.waOk).length}/${cl.length}</span></div><div class="chips">${[["", "الكل"], ["wa", "✅ واتساب مأكد"], ["nowa", "⚠️ ما مأكدش"]].map(([v, l]) => `<button type="button" class="chip ${(S.clf || "") === v ? "on" : ""}" onclick="S.clf='${v}';render()">${l}</button>`).join("")}</div>${cl.length ? `<ul class="list">${cl.filter((c) => !S.clf || (S.clf === "wa" ? c.waOk : !c.waOk)).map((c) => `<li class="clk" data-act="clmgr" data-id="${c.id}"><div class="lead"><span class="em">${activeVouchers(c).length ? "🎁" : "⭐"}</span><div><b>${esc(c.name || "زبون")}${c.source === "kiosk" ? " · 📱" : ""} ${c.waOk ? '<span class="tag good">✅ واتساب</span>' : '<span class="tag warn">⚠️ واتساب؟</span>'}</b><div class="muted num">${esc(c.phone || "")} · ${c.visits || 0} زيارة${c.createdTs ? " · من " + new Date(c.createdTs).toLocaleDateString("fr-FR") : ""}</div></div></div><div style="text-align:end"><b class="num">${fmt(c.points)} نقطة</b><div class="muted num">${money(c.total)}</div></div></li>`).join("")}</ul>` : emptyB("⭐", "مازال ما كاين حتى زبون فالوفاء.")}</section>`}`;
 }
 function sheetLoyCfg() {
