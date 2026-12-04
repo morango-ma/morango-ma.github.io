@@ -35,6 +35,12 @@ input[type=tel]{direction:ltr;text-align:right}
 .go:disabled{opacity:.6}
 .err{color:var(--r);font-weight:700;text-align:center;margin:0;min-height:1.2em}
 .ok{text-align:center}.ok .em{font-size:64px}.ok h2{color:var(--r)}
+.wa{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700}
+.seg{display:flex;gap:10px}.seg button{min-width:96px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--cream);color:var(--choc);font:inherit;font-weight:800;cursor:pointer}
+.seg button.on{background:#25D366;border-color:#25D366;color:#fff}.seg button.on[data-wa="0"]{background:var(--choc);border-color:var(--choc)}
+.tk{border:3px dashed var(--choc);border-radius:20px;padding:14px;background:var(--cream);display:flex;flex-direction:column;align-items:center;gap:8px}
+.tkh{font-size:1.3rem;color:var(--choc)}.qr{width:220px;background:#fff;padding:8px;border-radius:12px}
+.code{font-size:2rem;letter-spacing:.25em;color:var(--r);direction:ltr}
 .muted{color:var(--mu);font-size:.9rem;text-align:center}
 .brand{text-align:center;margin-top:6px}.brand b{font-family:"Baloo Bhaijaan 2",serif;color:var(--r);font-size:1.6rem;letter-spacing:.08em}.brand div{color:var(--mu)}
 .deco{position:fixed;font-size:44px;opacity:.9;pointer-events:none;z-index:0;filter:drop-shadow(0 6px 8px rgba(74,39,22,.2))}
@@ -50,27 +56,33 @@ main>*{position:relative;z-index:1}
   <h2 class="bal">✍️ سجل باش تجي</h2>
   <label>السمية<input id="nm" autocomplete="name" maxlength="40" placeholder="السمية الكاملة" required></label>
   <label>رقم التيليفون<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00" required></label>
+  <div class="wa"><span>📱 واش هاد الرقم فيه واتساب؟</span><div class="seg"><button type="button" data-wa="1">إيه</button><button type="button" data-wa="0">لا</button></div></div>
   <label style="align-items:center">شحال من واحد غادي تجيو؟<div class="step"><button type="button" id="mn" aria-label="ناقص">−</button><output id="pp">1</output><button type="button" id="pl" aria-label="زايد">+</button></div></label>
   <p class="err" id="er"></p>
   <button class="go" id="go" type="submit">✅ سجلني</button>
-  <p class="muted">الرقم ديالك غير باش نتواصلو معاك على هاد العرض.</p>
- </form>
- <div class="card ok" id="ok" hidden><div class="em">🎉</div><h2 class="bal" id="okt">تسجلتي!</h2><p id="okd"></p><p class="muted">السبت 5 دجنبر من 3 العشية · فرع مورانڭو إقامة روان، شارع للا مريم، سلا الجديدة</p></div>
+   </form>
+ <div class="card ok" id="ok" hidden><div class="em">🎉</div><h2 class="bal" id="okt">تسجلتي!</h2><p id="okd"></p>
+  <div class="tk"><div class="tkh bal">🎟️ التيكي ديالك</div><div id="qr" class="qr"></div><div class="code bal" id="cd"></div><p><b>وري هاد الكود فاش تجي</b><br><span class="muted">دير ليه كابتير (capture d'écran) باش يبقى عندك</span></p></div><p class="muted">السبت 5 دجنبر من 3 العشية · فرع مورانڭو إقامة روان، شارع للا مريم، سلا الجديدة</p></div>
  <div class="brand"><b>MORANGO</b><div>مورانڭو · جيبو العائلة والصحاب 💛</div></div>
 </main>
+<script src="qrgen.js"></script>
 <script>window.MORANGO_CFG={"url":"https://brxbykkrbpixrmjricco.supabase.co","key":"sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl"}</script>
 <script>
 const U=window.MORANGO_CFG.url,K=window.MORANGO_CFG.key,EV='ard-chefs-2026-12-05';
-const $=s=>document.querySelector(s);let n=1;
+const $=s=>document.querySelector(s);let n=1,wa=null;
+document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{wa=b.dataset.wa==='1';document.querySelectorAll('[data-wa]').forEach(x=>x.classList.toggle('on',x===b))});
+const LSK='morango-ev-'+EV;const showOk=d=>{$('#f').hidden=true;$('#ok').hidden=false;$('#okt').textContent=(d.updated?'تبدل التسجيل ديالك':'تسجلتي')+'، مرحبا '+d.name+'!';$('#okd').textContent='👥 '+d.people+(d.people>1?' أشخاص':' شخص')+' · كنتسناوكم 💛';
+ $('#cd').textContent=d.code||'';try{$('#qr').innerHTML=window.morangoQR.svg('MRGEV:'+EV+':'+d.code)}catch(_){$('#qr').hidden=true}};
+try{const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code)showOk({...sv,updated:false})}catch(_){}
 const paint=()=>{$('#pp').textContent=n};
 $('#mn').onclick=()=>{n=Math.max(1,n-1);paint()};$('#pl').onclick=()=>{n=Math.min(10,n+1);paint()};
 const ERR={phone:'⚠️ الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'⚠️ كتب السمية ديالك.',closed:'التسجيل تسد. شكراً!',full:'التسجيل عامر. شكراً!'};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const nm=$('#nm').value.trim(),ph=$('#ph').value.trim();$('#er').textContent='';
- if(nm.length<2)return $('#er').textContent=ERR.name;if(ph.replace(/\D/g,'').length<9)return $('#er').textContent=ERR.phone;
+ if(nm.length<2)return $('#er').textContent=ERR.name;if(ph.replace(/\D/g,'').length<9)return $('#er').textContent=ERR.phone;if(wa===null)return $('#er').textContent='⚠️ قول لينا واش الرقم فيه واتساب.';
  $('#go').disabled=true;$('#go').textContent='⏳ …';
- try{const r=await fetch(U+'/rest/v1/rpc/event_register',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({ev:EV,phone:ph,cname:nm,people:n})});const d=await r.json();
+ try{const r=await fetch(U+'/rest/v1/rpc/event_register',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({ev:EV,phone:ph,cname:nm,people:n,wa})});const d=await r.json();
   if(!r.ok||!d.ok){$('#er').textContent=ERR[d&&d.err]||'⚠️ وقع مشكل، عاود جرب.';return}
-  $('#f').hidden=true;$('#ok').hidden=false;$('#okt').textContent=(d.updated?'تبدل التسجيل ديالك':'تسجلتي')+'، مرحبا '+d.name+'!';$('#okd').textContent='🎟️ '+d.people+(d.people>1?' أشخاص':' شخص')+' · كنتسناوكم 💛';
+  showOk(d);try{localStorage.setItem(LSK,JSON.stringify({name:d.name,people:d.people,code:d.code}))}catch(_){}
  }catch(_){$('#er').textContent='⚠️ ما كاينش الأنترنت، عاود جرب.'}finally{$('#go').disabled=false;$('#go').textContent='✅ سجلني'}});
 </script>
 </body></html>
