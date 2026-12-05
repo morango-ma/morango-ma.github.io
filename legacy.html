@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261204230046" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261205142424" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -3126,7 +3126,7 @@ function allTiles() {
   add({ i: "🙂", l: "الحساب ديالي", a: "profile", c: 4 });
   if (vendRole()) {
     const sh = openShift(me.loc || S.pos);
-    return [{ i: "🛍️", l: sh ? "البيع" : "البيع (لاكيس مسدودة)", a: "go", v: "pos", c: 1 }, { i: "✅", l: "المهام ديالي والجرد", a: "mytasks", c: 5, b: helperPending(me.id).length }, ...frOf(me.loc || S.pos).length ? [{ i: "🌡️", l: "الحرارة ديال الفيترينات", a: "tempin", b: tempDue(me.loc || S.pos).length, c: 4 }] : [], { i: "📸", l: "صور الفيترينة والنظافة", a: "vitshot", c: 3 }, ...canRcvAt(me.loc || S.pos) ? [{ i: "📦", l: "استلام السلعة من الأتولي", a: "rcvlist", c: 4, b: S.pend.filter((o) => o.type === "transfer" && o.pos === (me.loc || S.pos)).length }] : [], { i: "🔁", l: "تحويل سلعة لمحل آخر", a: "shopx", c: 5, b: xreqs().filter((o) => o.ws === (me.loc || S.pos)).length }, { i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", c: 3 }, { i: "📅", l: "البلانينگ ديالي", a: "myplan", c: 3 }, { i: "🙂", l: "الحساب ديالي", a: "profile", c: 4 }];
+    return [{ i: "🛍️", l: sh ? "البيع" : "البيع (لاكيس مسدودة)", a: "go", v: "pos", c: 1 }, { i: "✅", l: "المهام ديالي والجرد", a: "mytasks", c: 5, b: helperPending(me.id).length }, ...frOf(me.loc || S.pos).length ? [{ i: "🌡️", l: "الحرارة ديال الفيترينات", a: "tempin", b: tempDue(me.loc || S.pos).length, c: 4 }] : [], { i: "📸", l: "صور الفيترينة والنظافة", a: "vitshot", c: 3 }, ...canRcvAt(me.loc || S.pos) ? [{ i: "📦", l: "استلام السلعة من الأتولي", a: "rcvlist", c: 4, b: S.pend.filter((o) => o.type === "transfer" && o.pos === (me.loc || S.pos)).length }] : [], { i: "🔁", l: "تحويل سلعة لمحل آخر", a: "shopx", c: 5, b: xreqs().filter((o) => o.ws === (me.loc || S.pos)).length }, { i: "🍰", l: "التذوق (Dégustation)", a: "tasting", c: 5 }, { i: "⚡", l: "طلبية سريعة (سالا · 24 ساعة)", a: "qorder", c: 1 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", c: 3 }, { i: "📅", l: "البلانينگ ديالي", a: "myplan", c: 3 }, { i: "🙂", l: "الحساب ديالي", a: "profile", c: 4 }];
   }
   return out;
 }
@@ -4700,7 +4700,7 @@ function homeTiles(arr) {
     if (frOf(p).length) T.push({ i: "🌡️", l: "الحرارة ديال الفيترينات", a: "tempin", b: tempDue(p).length, c: 4 });
     T.push({ i: "📦", l: "التغليف واللوازم", a: "go", v: "pack", b: S.preqs.filter((x) => x.pos === p && x.status === "approved").length, c: 2 });
     T.push({ i: "📨", l: "طلب من الورشة", a: "go", v: "posreqs", b: S.posreqs.filter((x) => x.pos === p && (x.status === "accepted" || (x.replies || []).length && x.updTs > Date.now() - 36e5 * 3)).length, c: 6 });
-    T.push({ i: "📦", l: "استلام السلعة", a: "go", v: "pos", b: pendT.filter((o) => o.pos === p).length, c: 4 }, { i: "🔁", l: "تحويل سلعة لمحل آخر", a: "shopx", c: 5, b: xreqs().filter((o) => o.ws === p).length }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", b: act.filter((o) => o.pos === p).length, c: 3 });
+    T.push({ i: "📦", l: "استلام السلعة", a: "go", v: "pos", b: pendT.filter((o) => o.pos === p).length, c: 4 }, { i: "🔁", l: "تحويل سلعة لمحل آخر", a: "shopx", c: 5, b: xreqs().filter((o) => o.ws === p).length }, { i: "⚡", l: "طلبية سريعة (سالا · 24 ساعة)", a: "qorder", c: 1 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📋", l: "الطلبيات", a: "go", v: "orders", b: act.filter((o) => o.pos === p).length, c: 3 });
     if (sh) T.push({ i: "🔒", l: "إغلاق النوبة والجرد", a: "closeshift", c: 6 });
     T.push({ i: "↩️", l: "إرجاع غير المباع", a: "returnpos", c: sh ? 2 : 6 });
   }
@@ -4724,7 +4724,7 @@ function homeTiles(arr) {
   if (r === "admin" || r === "manager") T.unshift({ i: "🗓️", l: "برنامج الإنتاج (أوامر الإنتاج)", a: "go", v: "plan", c: 3 }, { i: "📥", l: "طلبات الشراء", a: "go", v: "preqs", b: S.preqs.filter((x) => ["pending", "approved", "partial"].includes(x.status)).length, c: 2 });
   if (r === "buyer" || r === "prod") T.push({ i: "📥", l: "طلبات الشراء", a: "go", v: "preqs", b: S.preqs.filter((x) => ["pending", "approved", "partial"].includes(x.status)).length, c: 2 }, { i: "🛒", l: "شراء مباشر", a: "newpurchase", c: 1 }, { i: "⚠️", l: "المخزون الناقص", a: "go", v: "prod", b: lowList().length, c: 6 }, { i: "📋", l: "المشتريات", a: "go", v: "purchases", c: 5 });
   if (r === "manager") T.push({ i: "🛒", l: "شراء جديد", a: "newpurchase", c: 2 }, { i: "⚠️", l: "المخزون الناقص", a: "go", v: "prod", b: lowList().length, c: 6 });
-  if (r === "admin" || r === "manager") T.push({ i: "🛍️", l: "نقاط البيع", a: "go", v: "pos", c: 1 }, { i: "🧁", l: "الإنتاج", a: "go", v: "prod", c: 2 }, { i: "🚚", l: "الإرسال", a: "go", v: "send", b: pendT.length, c: 4 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📝", l: "الطلبيات", a: "go", v: "orders", b: act.length, c: 3 });
+  if (r === "admin" || r === "manager") T.push({ i: "🛍️", l: "نقاط البيع", a: "go", v: "pos", c: 1 }, { i: "🧁", l: "الإنتاج", a: "go", v: "prod", c: 2 }, { i: "🚚", l: "الإرسال", a: "go", v: "send", b: pendT.length, c: 4 }, { i: "⚡", l: "طلبية سريعة (سالا · 24 ساعة)", a: "qorder", c: 1 }, { i: "📝", l: "طلبية جديدة", a: "neworder", c: 2 }, { i: "📝", l: "الطلبيات", a: "go", v: "orders", b: act.length, c: 3 });
   if (r === "admin") T.push({ i: "📈", l: "الأرباح حسب الورشة", a: "go", v: "report", c: 5 }, { i: "📒", l: "الكتالوج والوصفات", a: "go", v: "catalog", c: 6 });
   {
     const k = T.findIndex((t) => t.a === "porders");
@@ -7564,8 +7564,8 @@ const posRoleOf = (u) => (u == null ? void 0 : u.posRole) === "v" ? "v" : "c";
 const vendOnly = () => (me == null ? void 0 : me.role) === "seller" && !!openShift(me.loc) && posMode(me.loc) === "v";
 const vendRole = () => (me == null ? void 0 : me.role) === "seller" && posRoleOf(me) === "v";
 const canRcvAt = (p) => isMgr() || (me == null ? void 0 : me.role) === "seller" && (openShift(p) ? posMode(p) === "c" : posRoleOf(me) === "c");
-const VO_V = /* @__PURE__ */ new Set(["shopx", "shopxapv", "bonedit", "add", "cdel", "cclear", "cstep", "cart", "cust", "custclear", "fs", "logout", "logoutq", "chpin", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "mytasks", "disp", "pbtog", "appquit", "fsoff", "helpconf", "tempin", "vitshot", "myplan", "neworder", "order", "ofilter", "media", "ocancel", "oslip", "transfer", "receive", "rcvlist", "tasting", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser", "pushon", "vld"]);
-const VO_OK = /* @__PURE__ */ new Set(["shopx", "bonedit", "retnew", "retopen", "add", "cdel", "cclear", "cart", "cust", "custclear", "wawel", "devices", "fs", "logout", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "myplan", "mytasks", "disp", "pbtog", "appquit", "fsoff", "afbnew", "afbopen", "afba", "afbf", "refillreq", "tempin", "vitshot", "helpconf", "order", "ofilter", "neworder", "ost", "oadv", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser"]);
+const VO_V = /* @__PURE__ */ new Set(["qorder", "shopx", "shopxapv", "bonedit", "add", "cdel", "cclear", "cstep", "cart", "cust", "custclear", "fs", "logout", "logoutq", "chpin", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "mytasks", "disp", "pbtog", "appquit", "fsoff", "helpconf", "tempin", "vitshot", "myplan", "neworder", "order", "ofilter", "media", "ocancel", "oslip", "transfer", "receive", "rcvlist", "tasting", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser", "pushon", "vld"]);
+const VO_OK = /* @__PURE__ */ new Set(["qorder", "shopx", "bonedit", "retnew", "retopen", "add", "cdel", "cclear", "cart", "cust", "custclear", "wawel", "devices", "fs", "logout", "profile", "admlogin", "appupd", "close", "back", "pick", "stp", "bons", "bonshow", "bonprint", "boncancel", "bonnudge", "setpcat", "setpcat2", "myplan", "mytasks", "disp", "pbtog", "appquit", "fsoff", "afbnew", "afbopen", "afba", "afbf", "refillreq", "tempin", "vitshot", "helpconf", "order", "ofilter", "neworder", "ost", "oadv", "emo", "mtog", "pin", "pinb", "pind", "pinc", "viewer", "search", "loginback", "pickuser"]);
 const posMode = (p) => {
   const sh = openShift(p);
   if (!sh || !me) return "c";
@@ -20020,6 +20020,154 @@ function ordReadForm(f) {
   const d = ((_c = f.o_due2) == null ? void 0 : _c.value) || ((_d = f.o_due) == null ? void 0 : _d.value);
   if (d) OD.due = d;
 }
+let QO = null;
+function sheetQuickOrder(keep) {
+  if (me.role !== "seller" && !isMgr()) return;
+  const pos = S.pos || me.loc || "p1";
+  if (!keep || !QO) QO = { type: "rup", name: "", ph: "", wa: true, due: daysAgo(-1), time: "", lines: {}, q: "", outOnly: true };
+  const o = QO;
+  const L = itemsArr().filter((i) => i.kind === "final" && i.active !== false && !i.archived && +i.price > 0 && !i.bundle);
+  const out = (id) => Math.max(0, stockOf(pos, id)) <= 0;
+  const tot = Object.entries(o.lines).reduce((a, [id, q]) => {
+    var _a;
+    return a + (+q || 0) * (+((_a = S.items[id]) == null ? void 0 : _a.price) || 0);
+  }, 0);
+  const sh = openShift(pos);
+  const minDT = new Date(Date.now() + 24 * 36e5);
+  const minD = dstr(minDT), minT = String(minDT.getHours()).padStart(2, "0") + ":" + String(minDT.getMinutes()).padStart(2, "0");
+  openSheet("⚡ طلبية سريعة", `${choice("qo_type", "شنو نوع الطلبية؟", [{ v: "rup", l: "سالا · كيتوجد اليوم", i: "🔴" }, { v: "24h", l: "24 ساعة قبل", i: "📅" }], o.type, 2)}
+   <div class="box" style="gap:8px"><h3 style="margin:0">👤 الزبون</h3><div class="two">${inp("qo_name", "الاسم", o.name, "text", 'autocomplete="off"')}${inp("qo_ph", "📞 التيليفون", o.ph, "tel", 'autocomplete="off"')}</div><label class="prow" style="gap:8px;justify-content:flex-start"><input type="checkbox" name="qo_wa" ${o.wa ? "checked" : ""} style="width:24px;height:24px"> 💬 فيه واتساب</label></div>
+   <div class="box" style="gap:8px"><h3 style="margin:0">🧺 المنتوجات</h3>${inp("qo_q", "🔍 قلب على المنتوج", o.q, "search", 'autocomplete="off"')}
+    ${o.type === "rup" ? `<label class="prow" style="gap:8px;justify-content:flex-start"><input type="checkbox" name="qo_out" ${o.outOnly ? "checked" : ""} style="width:22px;height:22px"> 🔴 غير اللي ساليين فـ${esc(LOC[pos] || "")}</label>` : ""}
+    <div id="qo_list" style="max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:2px">${L.map((i) => `<div class="prow qorow" data-n="${esc(sNorm(i.name + " " + (i.fr || "")))}" data-out="${out(i.id) ? 1 : 0}"><div class="lead"><span class="em">${ico(i.id)}</span><div><b>${esc(i.name.split(" (")[0])}</b><div class="muted" style="font-size:.8rem">${money(i.price)}${out(i.id) ? ' · <span class="neg">🔴 سالا</span>' : " · باقي " + fmt(stockOf(pos, i.id))}</div></div></div>${stepper("data-qoq", i.id, o.lines[i.id] ? fmt(o.lines[i.id]) : "", i.unit)}</div>`).join("")}</div>
+    <div class="prow"><b>💰 المجموع</b><b class="num" id="qo_tot">${money(tot)}</b></div></div>
+   <div class="box" style="gap:8px"><h3 style="margin:0">📅 التسليم</h3><div id="qo_when"></div></div>
+   <div class="alert ${sh ? "acc" : "bad"}" style="cursor:default"><div class="lead"><span class="em">💵</span><div><b>الزبون كيخلص الطلبية كاملة دابا (كاش)</b><div class="muted">${sh ? "الفلوس كتدخل للكاسة ديال " + esc(sh.seller || "") : "⚠️ خاص الكاسة تكون محلولة باش تقبضي الفلوس"}</div></div></div></div>
+   ${errP}<button class="btn primary block" type="submit" ${sh ? "" : "disabled"}>✅ قبضت <span id="qo_tot2">${money(tot)}</span> · سجل الطلبية</button>`, async (f) => {
+    rd(f);
+    const name = o.name.trim(), ph = o.ph.trim();
+    if (name.length < 2) return ferr("👤 كتب الاسم ديال الزبون.");
+    if (phoneId(ph).length < 11) return ferr("📞 كتب نمرة التيليفون كاملة (10 أرقام).");
+    const lines = Object.entries(o.lines).filter(([, q]) => +q > 0).map(([id, q]) => {
+      var _a;
+      return { kind: "cat", item: id, title: "", ws: ((_a = S.items[id]) == null ? void 0 : _a.ws) || "", qty: +q, price: +S.items[id].price || 0, note: "", photos: [], voice: null };
+    });
+    if (!lines.length) return ferr("🧺 زيد على الأقل منتوج واحد.");
+    let due = today(), time = o.time;
+    if (o.type === "rup") {
+      if (!time) return ferr("⏰ اختار الساعة اللي غادي يجي فيها الزبون.");
+      const nowT = (/* @__PURE__ */ new Date()).toTimeString().slice(0, 5);
+      if (time < nowT) return ferr("⏰ الساعة فاتت، اختار ساعة من دابا لقدام.");
+    } else {
+      due = o.due;
+      if (!due || !time) return ferr("📅 اختار النهار والساعة.");
+      if ((/* @__PURE__ */ new Date(due + "T" + time + ":00")).getTime() < Date.now() + 24 * 36e5 - 6e4) return ferr("📅 الطلبية خاصها تكون 24 ساعة قبل على الأقل (من " + minD.split("-").reverse().join("/") + " " + minT + ").");
+    }
+    const shx = openShift(pos);
+    if (!shx) return ferr("🔓 خاص الكاسة تكون محلولة.");
+    const total = r2(lines.reduce((a, l) => a + l.qty * l.price, 0));
+    if (!confirm("💵 الزبون خلص " + money(total) + " كاملين؟")) return;
+    busy(f, true);
+    try {
+      const t = Date.now();
+      const doc = { v: 2, quick: o.type, cfirst: name, clast: "", client: name, phones: [{ n: ph, wa: !!o.wa }], phone: ph, address: "", pos, channel: "فالمحل", lines, due, dueTime: time, advance: total, paidRest: 0, total, advMethod: "كاش", advTs: t, advBy: meName(), advShift: shx.id, ts: t, by: meName(), byId: me.id };
+      doc.wss = ordWss(doc);
+      doc.ws = doc.wss[0] || "w1";
+      doc.chef = Object.fromEntries(doc.wss.map((w) => [w, { st: "ok", auto: true, by: meName(), ts: t }]));
+      doc.status = "new";
+      doc.num = S.orders.reduce((m, x) => Math.max(m, +x.num || 0), 0) + 1;
+      doc.history = [{ s: "new", by: meName(), ts: t, note: (o.type === "rup" ? "⚡ سالا · " : "📅 24 ساعة · ") + "خلص كامل " + money(total) }];
+      const r = await db.collection("orders").add(doc);
+      doc.id = r.id;
+      await db.doc("shifts/" + shx.id).update({ ocash: [...shx.ocash || [], { order: r.id, num: doc.num, amt: total, kind: "adv", ts: t, by: meName() }] });
+      QO = null;
+      closeSheet();
+      toast("✅ الطلبية #" + doc.num + " تسجلات وتخلصات · " + money(total));
+      try {
+        printOrderSlip(doc, "ordc");
+      } catch (_) {
+      }
+    } catch (e) {
+      fail(f, e);
+    }
+  }, (f) => {
+    const rd2 = () => {
+      var _a;
+      o.type = ((_a = f.qo_type) == null ? void 0 : _a.value) || o.type;
+      o.name = f.qo_name.value;
+      o.ph = f.qo_ph.value;
+      o.wa = f.qo_wa.checked;
+      o.q = f.qo_q.value;
+      if (f.qo_out) o.outOnly = f.qo_out.checked;
+      if (f.qo_time) o.time = f.qo_time.value;
+      if (f.qo_due) o.due = f.qo_due.value;
+      $$("input[data-qoq]", f).forEach((i) => {
+        const v = num(i.value);
+        if (v > 0) o.lines[i.dataset.qoq] = v;
+        else delete o.lines[i.dataset.qoq];
+      });
+    };
+    window.__qord = rd2;
+    const when = () => {
+      const w = $("#qo_when", f);
+      if (o.type === "rup") {
+        w.innerHTML = `${inp("qo_time", "⏰ إمتى غادي يجي الزبون اليوم؟", o.time, "time")}<p class="muted" style="margin:0">🔴 الأتولي غادي يشوف الطلبية دابا ويوجدها لليوم.</p>`;
+      } else {
+        if (!o.due || o.due < minD) o.due = minD;
+        w.innerHTML = `<div class="two">${inp("qo_due", "📅 النهار", o.due, "date")}${inp("qo_time", "⏰ الساعة", o.time, "time")}</div><p class="muted" style="margin:0">📅 أقرب وقت: ${minD.split("-").reverse().join("/")} ${minT} (24 ساعة من دابا).</p>`;
+        const d = f.qo_due;
+        if (d) d.min = minD;
+      }
+    };
+    const filt = () => {
+      var _a;
+      const q = sNorm(f.qo_q.value).trim();
+      const oo = o.type === "rup" && ((_a = f.qo_out) == null ? void 0 : _a.checked);
+      $$(".qorow", f).forEach((r) => {
+        var _a2;
+        const has = num((_a2 = r.querySelector("input")) == null ? void 0 : _a2.value) > 0;
+        r.hidden = !has && (oo && r.dataset.out !== "1" || q && !q.split(/\s+/).every((x) => r.dataset.n.includes(x)));
+      });
+    };
+    const tot2 = () => {
+      rd2();
+      const t = Object.entries(o.lines).reduce((a, [id, q]) => {
+        var _a;
+        return a + q * (+((_a = S.items[id]) == null ? void 0 : _a.price) || 0);
+      }, 0);
+      $("#qo_tot", f).textContent = money(t);
+      $("#qo_tot2", f).textContent = money(t);
+    };
+    when();
+    filt();
+    f.addEventListener("input", (e) => {
+      if (e.target.dataset.qoq != null) tot2();
+      if (e.target.name === "qo_q") filt();
+    });
+    f.addEventListener("change", (e) => {
+      if (e.target.name === "qo_out") filt();
+      if (e.target.id === "qo_type" || e.target.name === "qo_type") {
+        rd2();
+        when();
+        sheetQuickOrder(true);
+      }
+    });
+    f.addEventListener("click", (e) => {
+      if (e.target.closest('[data-name="qo_type"]')) setTimeout(() => {
+        if (f.qo_type && f.qo_type.value !== o.type) {
+          rd2();
+          o.type = f.qo_type.value;
+          sheetQuickOrder(true);
+        }
+      }, 0);
+      if (e.target.closest(".stepper button")) setTimeout(tot2, 0);
+    });
+  });
+  function rd(f2) {
+    (window.__qord || (() => {
+    }))();
+  }
+}
 function sheetNewOrder(keep) {
   if (me.role !== "seller" && !isMgr()) return toast("📝 الطلبيات كتسجلهم البائعات مع الزبون فالمحل", true);
   if (!keep || !OD) OD = { cfirst: "", clast: "", p1: "", w1: true, p2: "", w2: false, addr: "", due: daysAgo(-1), time: "", lines: [] };
@@ -22427,6 +22575,7 @@ const ACT = {
   newpurchase: () => sheetPurchase(),
   opdetail: (el) => sheetOpDetail(el.dataset.id),
   neworder: () => sheetNewOrder(),
+  qorder: () => sheetQuickOrder(),
   recedit: (el) => sheetRecipeEdit(el.dataset.id),
   bundle: (el) => {
     var _a;
