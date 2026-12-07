@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261206233321" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261207001340" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -2631,6 +2631,11 @@ async function boot() {
       q.docs.forEach((d) => S.roster[d.id] = d.data());
       if (["roster", "pos", "home"].includes(S.view)) render();
     }, err);
+    db.doc("config/rosterTpl").onSnapshot((d) => {
+      S.rosTpl = d.exists ? d.data() : null;
+      if (["roster", "pos", "home"].includes(S.view)) render();
+    }, () => {
+    });
     db.collection("retours").where("date", ">=", daysAgo(30)).onSnapshot((q) => {
       S.retours = q.docs.map((d) => __spreadValues({ id: d.id }, d.data()));
       render();
@@ -7366,9 +7371,18 @@ function cartPackFinal(p) {
 }
 const SLOTS = [["am", "الصباح (6:30 ← 14:30)", "☀️", "صباحية"], ["pm", "العشية (14:00 ← 22:00)", "🌙", "مسائية"]];
 const slotOf = (team) => team === "مسائية" ? "pm" : "am";
+const rosTplDay = (d, p) => {
+  var _a, _b;
+  const t = (_b = (_a = S.rosTpl) == null ? void 0 : _a[p]) == null ? void 0 : _b[((/* @__PURE__ */ new Date(d + "T12:00:00")).getDay() + 6) % 7];
+  return t ? { am: t.am || {}, pm: t.pm || {}, tpl: true } : null;
+};
+const rosterDay = (d, p) => {
+  var _a;
+  return ((_a = S.roster) == null ? void 0 : _a[d + "_" + p]) || rosTplDay(d, p);
+};
 const rosterRole = (d, p, sl, uid) => {
-  var _a, _b, _c;
-  return ((_c = (_b = (_a = S.roster) == null ? void 0 : _a[d + "_" + p]) == null ? void 0 : _b[sl]) == null ? void 0 : _c[uid]) || null;
+  var _a, _b;
+  return ((_b = (_a = rosterDay(d, p)) == null ? void 0 : _a[sl]) == null ? void 0 : _b[uid]) || null;
 };
 const rosterMine = (uid, from, n) => {
   const out = [];
@@ -7396,6 +7410,7 @@ const DOW = ["الاثنين", "الثلاثاء", "الأربعاء", "الخم
 const sellersOf = (p) => Object.values(S.users).filter((u) => u.role === "seller" && u.active !== false).sort((a, b) => (a.loc === p ? 0 : 1) - (b.loc === p ? 0 : 1) || String(a.name).localeCompare(String(b.name), "ar"));
 const RTAG = { c: ["💵", "كيسيير", "good"], v: ["🛍️", "فوندوز", "warn"] };
 function vRoster() {
+  var _a;
   if (!isMgr()) {
     const L = rosterMine(me.id, today(), 7);
     return `<section class="card"><h2>📅 النوبات ديالي</h2>${L.length ? L.map((x) => `<div class="prow"><div><b>${DOW[((/* @__PURE__ */ new Date(x.d + "T12:00:00")).getDay() + 6) % 7]} ${x.d.slice(8)}/${x.d.slice(5, 7)}</b><div class="muted">${x.ic} ${x.l} · ${esc(LOC[x.p])}</div></div><span class="tag ${RTAG[x.r][2]}">${RTAG[x.r][0]} ${RTAG[x.r][1]}</span></div>`).join("") : emptyB("📅", "ما كاين حتى نوبة مخططة ليك هاد السيمانة.")}</section>`;
@@ -7406,24 +7421,24 @@ function vRoster() {
   S.rosW = w0;
   const days = [...Array(7)].map((_, i) => addD(w0, i));
   const cell = (d, sl) => {
-    var _a, _b;
-    const R = ((_b = (_a = S.roster) == null ? void 0 : _a[d + "_" + p]) == null ? void 0 : _b[sl]) || {};
+    const RD = rosterDay(d, p);
+    const R = (RD == null ? void 0 : RD[sl]) || {};
     const ids = Object.keys(R).filter((k) => R[k] && S.users[k]);
     const noC = ids.length && !ids.some((k) => R[k] === "c");
-    return `<button type="button" class="box clk" style="gap:4px;text-align:start;min-height:64px;${noC ? "border-color:var(--bad)" : ""}" data-act="roscell" data-d="${d}" data-s="${sl}">${ids.length ? ids.map((k) => `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b style="font-size:.92rem">${esc(S.users[k].name)}</b><span class="tag ${RTAG[R[k]][2]}">${RTAG[R[k]][0]} ${RTAG[R[k]][1]}</span></div>`).join("") + (noC ? '<div class="neg" style="font-size:.8rem">⚠️ ما كاينة حتى كيسيير</div>' : "") : '<span class="muted">➕ زيد</span>'}</button>`;
+    return `<button type="button" class="box clk" style="gap:4px;text-align:start;min-height:64px;${noC ? "border-color:var(--bad)" : ""}" data-act="roscell" data-d="${d}" data-s="${sl}">${ids.length ? ids.map((k) => `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><b style="font-size:.92rem">${esc(S.users[k].name)}</b><span class="tag ${RTAG[R[k]][2]}">${RTAG[R[k]][0]} ${RTAG[R[k]][1]}</span></div>`).join("") + (noC ? '<div class="neg" style="font-size:.8rem">⚠️ ما كاينة حتى كيسيير</div>' : "") + ((RD == null ? void 0 : RD.tpl) ? '<div class="muted" style="font-size:.75rem">📌 البلانينغ الدائم</div>' : "") : '<span class="muted">➕ زيد</span>'}</button>`;
   };
   return `${chipsHtml(POS, p, "rosp")}
   <section class="card"><div class="head"><h2>📅 النوبات · ${esc(LOC[p])}</h2><div class="btns" style="margin:0"><button type="button" class="btn small" data-act="rosw" data-v="-7">→ السيمانة اللي فاتت</button><button type="button" class="btn small" data-act="rosw" data-v="7">السيمانة الجاية ←</button></div></div>
    <div class="muted">من ${w0.slice(8)}/${w0.slice(5, 7)} حتى ${days[6].slice(8)}/${days[6].slice(5, 7)} · ضغط على النوبة باش تختار البائعات والدور ديال كل وحدة. 💵 كيسيير كتخلص وكتحسب الفلوس · 🛍️ فوندوز كتخرج البون.</div>
-   <div class="btns"><button type="button" class="btn small" data-act="roscopy">📋 نسخ السيمانة اللي فاتت</button></div>
+   <div class="btns"><button type="button" class="btn small" data-act="roscopy">📋 نسخ السيمانة اللي فاتت</button><button type="button" class="btn small" data-act="rostpl">📌 خلي هاد السيمانة هي البلانينغ الدائم</button></div>${((_a = S.rosTpl) == null ? void 0 : _a[p]) ? '<div class="muted">📌 كاين بلانينغ دائم: كيتطبق على كل نهار ما تبدلش. إلا بدلتي شي نوبة، كتبدل غير داك النهار.</div>' : ""}
    <div style="display:grid;grid-template-columns:minmax(70px,auto) 1fr 1fr;gap:6px;align-items:stretch"><div></div>${SLOTS.map(([, l, i]) => `<b style="text-align:center">${i} ${l}</b>`).join("")}
     ${days.map((d, i) => `<div style="display:flex;flex-direction:column;justify-content:center;${d === today() ? "color:var(--accent);font-weight:800" : ""}"><b>${DOW[i]}</b><span class="muted">${d.slice(8)}/${d.slice(5, 7)}</span></div>${SLOTS.map(([sl]) => cell(d, sl)).join("")}`).join("")}</div></section>
   <section class="card"><p class="muted" style="margin:0">ℹ️ الدور اللي هنا هو اللي كيتطبق فلاكيس فداك النهار وداك النوبة. البائعة اللي ما مخططاش كتاخد البروفيل ديالها العادي. البائعة اللي كتفتح النوبة ديما هي اللي عليها الفلوس.</p></section>`;
 }
 function sheetRosCell(d, sl) {
-  var _a, _b;
+  var _a;
   const p = S.rosP, id = d + "_" + p;
-  const R = __spreadValues({}, ((_b = (_a = S.roster) == null ? void 0 : _a[id]) == null ? void 0 : _b[sl]) || {});
+  const R = __spreadValues({}, ((_a = rosterDay(d, p)) == null ? void 0 : _a[sl]) || {});
   const L = sellersOf(p);
   const sl0 = SLOTS.find((x) => x[0] === sl);
   openSheet(
@@ -7431,7 +7446,6 @@ function sheetRosCell(d, sl) {
     `${L.length ? L.map((u) => `<div class="prow"><div class="lead">${avatar(u)}<div><b>${esc(u.name)}</b>${u.loc !== p ? `<div class="muted">${esc(LOC[u.loc] || "")}</div>` : ""}</div></div><div class="choice" style="--cols:3;min-width:240px">${[["", "—", "⛔"], ["v", "فوندوز", "🛍️"], ["c", "كيسيير", "💵"]].map(([v, l, i]) => `<button type="button" class="opt" data-rs="${u.id}" data-v="${v}" aria-pressed="${(R[u.id] || "") === v}"><span class="ico">${i}</span><span>${l}</span></button>`).join("")}</div></div>`).join("") : emptyB("👥", "ما كاينة حتى بائعة.")}
    ${errP}<button class="btn primary block" type="submit">✅ حفظ</button>`,
     async (f) => {
-      var _a2;
       const out = {};
       $$('[data-rs][aria-pressed="true"]', f).forEach((b) => {
         if (b.dataset.v) out[b.dataset.rs] = b.dataset.v;
@@ -7440,8 +7454,8 @@ function sheetRosCell(d, sl) {
       if (vs.length && !vs.includes("c")) return ferr("⚠️ خاص على الأقل وحدة «كيسيير» فهاد النوبة.");
       busy(f, true);
       try {
-        const cur = ((_a2 = S.roster) == null ? void 0 : _a2[id]) || {};
-        await db.doc("roster/" + id).set(__spreadProps(__spreadValues({}, cur), { date: d, pos: p, [sl]: out, by: meName(), ts: Date.now() }));
+        const cur = rosterDay(d, p) || {};
+        await db.doc("roster/" + id).set({ am: cur.am || {}, pm: cur.pm || {}, date: d, pos: p, [sl]: out, by: meName(), ts: Date.now() });
         closeSheet();
         toast("📅 تحفظ");
       } catch (e) {
@@ -7455,6 +7469,23 @@ function sheetRosCell(d, sl) {
       $$(`[data-rs="${b.dataset.rs}"]`, f).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     }, true)
   );
+}
+async function rosTplSave() {
+  const p = S.rosP, w0 = S.rosW;
+  if (!confirm("نخليو هاد السيمانة ديال " + (LOC[p] || p) + " هي البلانينغ الدائم؟ غادي يتطبق على كل سيمانة جاية.")) return;
+  try {
+    const t = {};
+    for (let i = 0; i < 7; i++) {
+      const r = rosterDay(addD(w0, i), p) || {};
+      t[i] = { am: r.am || {}, pm: r.pm || {} };
+    }
+    await db.doc("config/rosterTpl").set(__spreadProps(__spreadValues({}, S.rosTpl || {}), { [p]: t, by: meName(), ts: Date.now() }));
+    const later = Object.keys(S.roster || {}).filter((k) => k.endsWith("_" + p) && k.slice(0, 10) > addD(w0, 6));
+    for (const k of later) await db.doc("roster/" + k).delete();
+    toast("📌 تحفظ البلانينغ الدائم");
+  } catch (e) {
+    toast("❌ " + e.message, true);
+  }
 }
 async function rosCopy() {
   var _a;
@@ -22221,6 +22252,7 @@ const ACT = {
   },
   roscell: (el) => sheetRosCell(el.dataset.d, el.dataset.s),
   roscopy: () => rosCopy(),
+  rostpl: () => rosTplSave(),
   bons: () => sheetBons(),
   bonpay: (el) => bonPay(el.dataset.id),
   bonshow: (el) => {
