@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261207142128" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261207184020" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -20004,6 +20004,27 @@ const ordWss = (o) => [...new Set((o.lines || []).map((l) => {
   var _a;
   return l.kind === "sp" ? l.ws : ((_a = S.items[l.item]) == null ? void 0 : _a.ws) || "";
 }).filter(Boolean))];
+const ordCart = (lines) => {
+  const c = {};
+  (lines || []).forEach((l) => {
+    if (l.kind === "cat" && l.item) c[l.item] = (c[l.item] || 0) + (+l.qty || 0);
+  });
+  return c;
+};
+const ordReprice = (lines) => {
+  const c = ordCart(lines);
+  (lines || []).forEach((l) => {
+    if (l.kind === "cat" && l.item && S.items[l.item]) l.price = unitPx(l.item, c[l.item], c);
+  });
+  return lines;
+};
+const qoTotal = (L) => {
+  const c = {};
+  Object.entries(L).forEach(([id, q]) => {
+    if (+q > 0) c[id] = +q;
+  });
+  return r2(Object.entries(c).reduce((a, [id, q]) => a + q * unitPx(id, q, c), 0));
+};
 const ordTotal = (o) => r2((o.lines || []).reduce((a, l) => a + (+l.qty || 0) * (+l.price || 0), 0));
 const ordPriced = (o) => (o.lines || []).every((l) => l.kind !== "sp" || l.price != null);
 const ordRest = (o) => r2((+o.total || 0) - (+o.advance || 0) - (+o.paidRest || 0));
@@ -20068,10 +20089,7 @@ function sheetQuickOrder(keep) {
   const o = QO;
   const L = itemsArr().filter((i) => i.kind === "final" && i.active !== false && !i.archived && +i.price > 0 && !i.bundle);
   const out = (id) => Math.max(0, stockOf(pos, id)) <= 0;
-  const tot = Object.entries(o.lines).reduce((a, [id, q]) => {
-    var _a;
-    return a + (+q || 0) * (+((_a = S.items[id]) == null ? void 0 : _a.price) || 0);
-  }, 0);
+  const tot = qoTotal(o.lines);
   const sh = openShift(pos);
   const minDT = new Date(Date.now() + 24 * 36e5);
   const minD = dstr(minDT), minT = String(minDT.getHours()).padStart(2, "0") + ":" + String(minDT.getMinutes()).padStart(2, "0");
@@ -20093,6 +20111,7 @@ function sheetQuickOrder(keep) {
       return { kind: "cat", item: id, title: "", ws: ((_a = S.items[id]) == null ? void 0 : _a.ws) || "", qty: +q, price: +S.items[id].price || 0, note: "", photos: [], voice: null };
     });
     if (!lines.length) return ferr("🧺 زيد على الأقل منتوج واحد.");
+    ordReprice(lines);
     let due = today(), time = o.time;
     if (o.type === "rup") {
       if (!time) return ferr("⏰ اختار الساعة اللي غادي يجي فيها الزبون.");
@@ -20171,10 +20190,7 @@ function sheetQuickOrder(keep) {
     };
     const tot2 = () => {
       rd2();
-      const t = Object.entries(o.lines).reduce((a, [id, q]) => {
-        var _a;
-        return a + q * (+((_a = S.items[id]) == null ? void 0 : _a.price) || 0);
-      }, 0);
+      const t = qoTotal(o.lines);
       $("#qo_tot", f).textContent = money(t);
       $("#qo_tot2", f).textContent = money(t);
     };
@@ -20212,6 +20228,7 @@ function sheetNewOrder(keep) {
   if (me.role !== "seller" && !isMgr()) return toast("📝 الطلبيات كتسجلهم البائعات مع الزبون فالمحل", true);
   if (!keep || !OD) OD = { cfirst: "", clast: "", p1: "", w1: true, p2: "", w2: false, addr: "", due: daysAgo(-1), time: "", lines: [] };
   const o = OD;
+  ordReprice(o.lines);
   const tot = ordTotal(o), hasSp = o.lines.some((l) => l.kind === "sp" && !fixSp(l));
   openSheet("📝 طلبية جديدة", `<div class="box" style="gap:8px"><h3 style="margin:0">👤 الزبون</h3><div class="two">${inp("o_cfirst", "الاسم", o.cfirst, "text", 'autocomplete="off"')}${inp("o_clast", "النسب", o.clast, "text", 'autocomplete="off"')}</div>
     <div class="two">${inp("o_p1", "📞 التيليفون 1", o.p1, "tel", 'autocomplete="off"')}<label class="prow" style="gap:8px;justify-content:flex-start;align-self:end;min-height:48px"><input type="checkbox" name="o_w1" ${o.w1 ? "checked" : ""} style="width:24px;height:24px"> 💬 فيه واتساب</label></div>
@@ -20633,6 +20650,7 @@ function sheetOrdEdit(id) {
       closeSheet();
       return;
     }
+    ordReprice(lines);
     const n = __spreadProps(__spreadValues({}, o), { lines });
     let total = ordPriced(n) ? ordTotal(n) : null, bday = o.bday || null;
     if (bday && total != null) {
