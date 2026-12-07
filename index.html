@@ -414,7 +414,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261207142128"}</script>
+<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261207184020"}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>/* Morango standalone: Supabase backend behind the same db API the app uses (doc/collection/where/orderBy/limit/onSnapshot) */
 (function(){
@@ -4989,6 +4989,10 @@ function sheetPurchEdit(id){const o=getOp(id);if(!o||o.type!=='purchase'||!isMgr
 Object.assign(OSTL,{wait:'كتسنى الموافقة',refused:'مرفوضة',topay:'كتسنى التسبيق',cancel:'ملغية'});Object.assign(OSTI,{wait:'⏳',refused:'⛔',topay:'💵',cancel:'🗑️'});
 let OD=null;/* order being written: {cfirst,clast,p1,w1,p2,w2,addr,due,time,lines:[]} */
 const ordWss=o=>[...new Set((o.lines||[]).map(l=>l.kind==='sp'?l.ws:(S.items[l.item]?.ws||'')).filter(Boolean))];
+/* 🏷️ orders get the same prices as the till: offers (2nd/3rd piece), price tiers and the salé reduction, counted over the whole order */
+const ordCart=lines=>{const c={};(lines||[]).forEach(l=>{if(l.kind==='cat'&&l.item)c[l.item]=(c[l.item]||0)+(+l.qty||0)});return c};
+const ordReprice=lines=>{const c=ordCart(lines);(lines||[]).forEach(l=>{if(l.kind==='cat'&&l.item&&S.items[l.item])l.price=unitPx(l.item,c[l.item],c)});return lines};
+const qoTotal=L=>{const c={};Object.entries(L).forEach(([id,q])=>{if(+q>0)c[id]=+q});return r2(Object.entries(c).reduce((a,[id,q])=>a+q*unitPx(id,q,c),0))};
 const ordTotal=o=>r2((o.lines||[]).reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0));
 const ordPriced=o=>(o.lines||[]).every(l=>l.kind!=='sp'||l.price!=null);
 const ordRest=o=>r2((+o.total||0)-(+o.advance||0)-(+o.paidRest||0));
@@ -5008,7 +5012,7 @@ function ordReadForm(f){if(!OD||!f)return;['cfirst','clast','p1','p2','addr','ti
 let QO=null;
 function sheetQuickOrder(keep){if(me.role!=='seller'&&!isMgr())return;const pos=S.pos||me.loc||'p1';if(!keep||!QO)QO={type:'rup',name:'',ph:'',wa:true,due:daysAgo(-1),time:'',lines:{},q:'',outOnly:true};const o=QO;
   const L=itemsArr().filter(i=>i.kind==='final'&&i.active!==false&&!i.archived&&+i.price>0&&!i.bundle);const out=id=>Math.max(0,stockOf(pos,id))<=0;
-  const tot=Object.entries(o.lines).reduce((a,[id,q])=>a+(+q||0)*(+S.items[id]?.price||0),0);const sh=openShift(pos);
+  const tot=qoTotal(o.lines);const sh=openShift(pos);
   const minDT=new Date(Date.now()+24*3600e3);const minD=dstr(minDT),minT=String(minDT.getHours()).padStart(2,'0')+':'+String(minDT.getMinutes()).padStart(2,'0');
   openSheet('⚡ طلبية سريعة',`${choice('qo_type','شنو نوع الطلبية؟',[{v:'rup',l:'سالا · كيتوجد اليوم',i:'🔴'},{v:'24h',l:'24 ساعة قبل',i:'📅'}],o.type,2)}
    <div class="box" style="gap:8px"><h3 style="margin:0">👤 الزبون</h3><div class="two">${inp('qo_name','الاسم',o.name,'text','autocomplete="off"')}${inp('qo_ph','📞 التيليفون',o.ph,'tel','autocomplete="off"')}</div><label class="prow" style="gap:8px;justify-content:flex-start"><input type="checkbox" name="qo_wa" ${o.wa?'checked':''} style="width:24px;height:24px"> 💬 فيه واتساب</label></div>
@@ -5020,7 +5024,7 @@ function sheetQuickOrder(keep){if(me.role!=='seller'&&!isMgr())return;const pos=
    <div class="alert ${sh?'acc':'bad'}" style="cursor:default"><div class="lead"><span class="em">💵</span><div><b>الزبون كيخلص الطلبية كاملة دابا (كاش)</b><div class="muted">${sh?'الفلوس كتدخل للكاسة ديال '+esc(sh.seller||''):'⚠️ خاص الكاسة تكون محلولة باش تقبضي الفلوس'}</div></div></div></div>
    ${errP}<button class="btn primary block" type="submit" ${sh?'':'disabled'}>✅ قبضت <span id="qo_tot2">${money(tot)}</span> · سجل الطلبية</button>`,async f=>{
     rd(f);const name=o.name.trim(),ph=o.ph.trim();if(name.length<2)return ferr('👤 كتب الاسم ديال الزبون.');if(phoneId(ph).length<11)return ferr('📞 كتب نمرة التيليفون كاملة (10 أرقام).');
-    const lines=Object.entries(o.lines).filter(([,q])=>+q>0).map(([id,q])=>({kind:'cat',item:id,title:'',ws:S.items[id]?.ws||'',qty:+q,price:+S.items[id].price||0,note:'',photos:[],voice:null}));if(!lines.length)return ferr('🧺 زيد على الأقل منتوج واحد.');
+    const lines=Object.entries(o.lines).filter(([,q])=>+q>0).map(([id,q])=>({kind:'cat',item:id,title:'',ws:S.items[id]?.ws||'',qty:+q,price:+S.items[id].price||0,note:'',photos:[],voice:null}));if(!lines.length)return ferr('🧺 زيد على الأقل منتوج واحد.');ordReprice(lines);
     let due=today(),time=o.time;if(o.type==='rup'){if(!time)return ferr('⏰ اختار الساعة اللي غادي يجي فيها الزبون.');const nowT=new Date().toTimeString().slice(0,5);if(time<nowT)return ferr('⏰ الساعة فاتت، اختار ساعة من دابا لقدام.')}
     else{due=o.due;if(!due||!time)return ferr('📅 اختار النهار والساعة.');if(new Date(due+'T'+time+':00').getTime()<Date.now()+24*3600e3-60e3)return ferr('📅 الطلبية خاصها تكون 24 ساعة قبل على الأقل (من '+minD.split('-').reverse().join('/')+' '+minT+').')}
     const shx=openShift(pos);if(!shx)return ferr('🔓 خاص الكاسة تكون محلولة.');const total=r2(lines.reduce((a,l)=>a+l.qty*l.price,0));
@@ -5033,12 +5037,12 @@ function sheetQuickOrder(keep){if(me.role!=='seller'&&!isMgr())return;const pos=
   },f=>{const rd=()=>{o.type=f.qo_type?.value||o.type;o.name=f.qo_name.value;o.ph=f.qo_ph.value;o.wa=f.qo_wa.checked;o.q=f.qo_q.value;if(f.qo_out)o.outOnly=f.qo_out.checked;if(f.qo_time)o.time=f.qo_time.value;if(f.qo_due)o.due=f.qo_due.value;$$('input[data-qoq]',f).forEach(i=>{const v=num(i.value);if(v>0)o.lines[i.dataset.qoq]=v;else delete o.lines[i.dataset.qoq]})};window.__qord=rd;
     const when=()=>{const w=$('#qo_when',f);if(o.type==='rup'){w.innerHTML=`${inp('qo_time','⏰ إمتى غادي يجي الزبون اليوم؟',o.time,'time')}<p class="muted" style="margin:0">🔴 الأتولي غادي يشوف الطلبية دابا ويوجدها لليوم.</p>`}else{if(!o.due||o.due<minD)o.due=minD;w.innerHTML=`<div class="two">${inp('qo_due','📅 النهار',o.due,'date')}${inp('qo_time','⏰ الساعة',o.time,'time')}</div><p class="muted" style="margin:0">📅 أقرب وقت: ${minD.split('-').reverse().join('/')} ${minT} (24 ساعة من دابا).</p>`;const d=f.qo_due;if(d)d.min=minD}};
     const filt=()=>{const q=sNorm(f.qo_q.value).trim();const oo=o.type==='rup'&&f.qo_out?.checked;$$('.qorow',f).forEach(r=>{const has=num(r.querySelector('input')?.value)>0;r.hidden=!has&&((oo&&r.dataset.out!=='1')||(q&&!q.split(/\s+/).every(x=>r.dataset.n.includes(x))))})};
-    const tot2=()=>{rd();const t=Object.entries(o.lines).reduce((a,[id,q])=>a+q*(+S.items[id]?.price||0),0);$('#qo_tot',f).textContent=money(t);$('#qo_tot2',f).textContent=money(t)};
+    const tot2=()=>{rd();const t=qoTotal(o.lines);$('#qo_tot',f).textContent=money(t);$('#qo_tot2',f).textContent=money(t)};
     when();filt();f.addEventListener('input',e=>{if(e.target.dataset.qoq!=null)tot2();if(e.target.name==='qo_q')filt()});f.addEventListener('change',e=>{if(e.target.name==='qo_out')filt();if(e.target.id==='qo_type'||e.target.name==='qo_type'){rd();when();sheetQuickOrder(true)}});
     f.addEventListener('click',e=>{if(e.target.closest('[data-name="qo_type"]'))setTimeout(()=>{if(f.qo_type&&f.qo_type.value!==o.type){rd();o.type=f.qo_type.value;sheetQuickOrder(true)}},0);if(e.target.closest('.stepper button'))setTimeout(tot2,0)})});
   function rd(f2){(window.__qord||(()=>{}))()}}
 function sheetNewOrder(keep){if(me.role!=='seller'&&!isMgr())return toast('📝 الطلبيات كتسجلهم البائعات مع الزبون فالمحل',true);
-  if(!keep||!OD)OD={cfirst:'',clast:'',p1:'',w1:true,p2:'',w2:false,addr:'',due:daysAgo(-1),time:'',lines:[]};const o=OD;const tot=ordTotal(o),hasSp=o.lines.some(l=>l.kind==='sp'&&!fixSp(l));
+  if(!keep||!OD)OD={cfirst:'',clast:'',p1:'',w1:true,p2:'',w2:false,addr:'',due:daysAgo(-1),time:'',lines:[]};const o=OD;ordReprice(o.lines);const tot=ordTotal(o),hasSp=o.lines.some(l=>l.kind==='sp'&&!fixSp(l));
   openSheet('📝 طلبية جديدة',`<div class="box" style="gap:8px"><h3 style="margin:0">👤 الزبون</h3><div class="two">${inp('o_cfirst','الاسم',o.cfirst,'text','autocomplete="off"')}${inp('o_clast','النسب',o.clast,'text','autocomplete="off"')}</div>
     <div class="two">${inp('o_p1','📞 التيليفون 1',o.p1,'tel','autocomplete="off"')}<label class="prow" style="gap:8px;justify-content:flex-start;align-self:end;min-height:48px"><input type="checkbox" name="o_w1" ${o.w1?'checked':''} style="width:24px;height:24px"> 💬 فيه واتساب</label></div>
     <div class="two">${inp('o_p2','📞 التيليفون 2',o.p2,'tel','autocomplete="off"')}<label class="prow" style="gap:8px;justify-content:flex-start;align-self:end;min-height:48px"><input type="checkbox" name="o_w2" ${o.w2?'checked':''} style="width:24px;height:24px"> 💬 فيه واتساب</label></div>
@@ -5172,7 +5176,7 @@ function sheetOrdEdit(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const
     const ai=f.addi.value;if(ai){const q=num(f.addq.value);if(!(q>0))return ferr('دخل الكمية ديال المنتوج الجديد.');const it=S.items[ai];lines.push({ws:it.ws,qty:q,item:ai,kind:'cat',note:(f.addn.value||'').trim(),price:+it.price||0,title:'',voice:null,photos:[]});ch.push('➕ '+iname(ai)+' × '+fmt(q))}
     if(!lines.length)return ferr('الطلبية خاصها منتوج واحد على الأقل. إلا الكليان ما بغاش والو، لغي الطلبية.');
     if(!ch.length){closeSheet();return}
-    const n={...o,lines};let total=ordPriced(n)?ordTotal(n):null,bday=o.bday||null;
+    ordReprice(lines);const n={...o,lines};let total=ordPriced(n)?ordTotal(n):null,bday=o.bday||null;
     if(bday&&total!=null){const el=lines.filter(ordBdLine).reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0);bday={...bday,disc:r2(el*BD_R)};total=r2(total-bday.disc)}
     const old=o.total;await ordSave(o,{lines,wss:ordWss(n),total,...(bday?{bday}:{})},{s:'edit',note:'✏️ '+ch.join(' · ')+(old!=null&&total!=null&&old!==total?' · 💰 '+money(old)+' ← '+money(total):'')});
     closeSheet();const r=ordRest(o);toast(r<0?'✅ تبدلات · 💵 خاص ترجع للكليان '+money(-r):'✅ تبدلات الطلبية · الباقي '+money(r));sheetOrder2(id)})}
