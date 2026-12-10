@@ -4742,6 +4742,7 @@ function homeTiles(arr) {
     const k = T.findIndex((t) => t.a === "porders");
     if (k > 0) T.unshift(...T.splice(k, 1));
   }
+  if (["admin", "manager", "prod", "ws", "worker", "seller"].includes(r)) T.push({ i: "🏷️", l: "طبع تيكي الإنتاج (DLC)", a: "lblmk", c: 3 });
   if (arr) return T;
   return `<div class="acts">${T.map((t) => `<button class="act c${t.c}" data-act="${t.a}"${t.v ? ` data-v="${t.v}"` : ""}${t.k ? ` data-k="${t.k}"` : ""}><span class="big">${t.i}</span><b>${t.l}</b>${t.b ? `<span class="badge">${t.b}</span>` : ""}</button>`).join("")}</div>`;
 }
@@ -16949,6 +16950,153 @@ async function printLots(ids) {
     toast("ما قدرناش نوجدو التيكيات", true);
   }
 }
+const LBLK = "morango-lbl";
+let LBL = null;
+function sheetLabelMk() {
+  const last = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(LBLK) || "{}");
+    } catch (_) {
+      return {};
+    }
+  })();
+  LBL = LBL || { name: "", prod: today(), dlc: addD(today(), 1), who: last.who || meName(), n: 1 };
+  const names = [...new Set(Object.values(S.items || {}).filter((i) => i && i.active !== false && (i.kind === "final" || i.kind === "semi")).map((i) => String(i.name || "")).filter(Boolean))].sort();
+  const ppl = [...new Set(usersArr().filter((u) => u.active !== false && u.role !== "kiosk").map((u) => u.name))].sort();
+  const days = () => {
+    const a = /* @__PURE__ */ new Date(LBL.prod + "T12:00:00"), b = /* @__PURE__ */ new Date(LBL.dlc + "T12:00:00");
+    return Math.round((b - a) / 864e5);
+  };
+  openSheet("🏷️ طبع تيكي الإنتاج", `
+   <label class="lbl">🧁 سمية الأرتيكل</label><input name="ln" list="lbl_items" value="${esc(LBL.name)}" placeholder="كتب ولا ختار من اللائحة" autocomplete="off"><datalist id="lbl_items">${names.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+   <div class="two"><div><label class="lbl">📅 تاريخ الإنتاج</label><input type="date" name="lp" value="${LBL.prod}"></div><div><label class="lbl">⏳ آخر أجل (DLC)</label><input type="date" name="ld" value="${LBL.dlc}"></div></div>
+   <div class="chips" style="margin:4px 0">${[1, 2, 3, 4, 5, 7, 15, 30].map((k) => `<button type="button" class="chip${days() === k ? " on" : ""}" data-lday="${k}">+${k} ${k === 1 ? "نهار" : "أيام"}</button>`).join("")}</div>
+   <label class="lbl">👨‍🍳 شكون صايبو</label><input name="lw" list="lbl_ppl" value="${esc(LBL.who)}" autocomplete="off"><datalist id="lbl_ppl">${ppl.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+   <label class="lbl">🔢 شحال من تيكي</label>${stepper("name", "lq", LBL.n, "قطعة")}
+   <button type="button" class="btn primary block" data-lgo="1" style="margin-top:8px">🖨️ طبع دابا</button>
+   <button type="button" class="btn block" data-act="devices">🔌 ربط الطابعة (Bluetooth)</button>`, null, (f) => {
+    const rd = () => {
+      var _a;
+      LBL.name = f.querySelector("[name=ln]").value.trim();
+      LBL.prod = f.querySelector("[name=lp]").value || today();
+      LBL.dlc = f.querySelector("[name=ld]").value || LBL.prod;
+      LBL.who = f.querySelector("[name=lw]").value.trim();
+      LBL.n = Math.max(1, Math.min(100, Math.round(+((_a = f.querySelector("[name=lq]")) == null ? void 0 : _a.value) || 1)));
+    };
+    f.addEventListener("click", async (e) => {
+      const d = e.target.closest("[data-lday]");
+      if (d) {
+        e.preventDefault();
+        rd();
+        LBL.dlc = addD(LBL.prod, +d.dataset.lday);
+        sheetLabelMk();
+        return;
+      }
+      const g = e.target.closest("[data-lgo]");
+      if (!g) return;
+      e.preventDefault();
+      rd();
+      if (!LBL.name) return toast("🧁 كتب سمية الأرتيكل", true);
+      if (!LBL.who) return toast("👨‍🍳 كتب شكون صايبو", true);
+      if (LBL.dlc < LBL.prod) return toast("⏳ آخر أجل قبل تاريخ الإنتاج", true);
+      try {
+        localStorage.setItem(LBLK, JSON.stringify({ who: LBL.who }));
+      } catch (_) {
+      }
+      g.disabled = true;
+      g.textContent = "⏳ كيطبع…";
+      try {
+        await printProdLabels(__spreadValues({}, LBL));
+      } finally {
+        g.disabled = false;
+        g.textContent = "🖨️ طبع دابا";
+      }
+    });
+  });
+}
+async function prodLabelBlob(L, copies) {
+  const W = 576, H1 = 330, P = 20, FONT = '"IBM Plex Sans Arabic",Tahoma,sans-serif';
+  try {
+    await document.fonts.load(`700 30px "IBM Plex Sans Arabic"`);
+  } catch (_) {
+  }
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H1 * copies;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#fff";
+  x.fillRect(0, 0, W, cv.height);
+  const font = (sz, b) => `${b ? 700 : 400} ${sz}px ${FONT}`;
+  const d = (v) => v ? v.split("-").reverse().join("/") : "—";
+  for (let k = 0; k < copies; k++) {
+    const y0 = k * H1;
+    x.fillStyle = "#000";
+    x.strokeStyle = "#000";
+    x.lineWidth = 4;
+    x.strokeRect(P / 2, y0 + P / 2, W - P, H1 - P);
+    x.fillRect(P / 2, y0 + P / 2, W - P, 52);
+    x.fillStyle = "#fff";
+    x.direction = "rtl";
+    x.textAlign = "right";
+    x.textBaseline = "middle";
+    x.font = font(26, true);
+    x.fillText("MORANGO · تيكي الإنتاج", W - P - 8, y0 + P / 2 + 26);
+    x.fillStyle = "#000";
+    let y = y0 + 118;
+    x.font = font(40, true);
+    x.fillText(L.name, W - P - 10, y, W - 2 * P - 20);
+    y += 62;
+    x.font = font(26, false);
+    x.fillText("الإنتاج: " + d(L.prod), W - P - 10, y);
+    y += 50;
+    x.fillRect(P / 2 + 8, y - 24, W - P - 16, 48);
+    x.fillStyle = "#fff";
+    x.font = font(32, true);
+    x.fillText("آخر أجل DLC: " + d(L.dlc), W - P - 18, y, W - 2 * P - 30);
+    x.fillStyle = "#000";
+    y += 52;
+    x.font = font(24, false);
+    x.fillText("صايبو: " + L.who, W - P - 10, y, W - 2 * P - 20);
+  }
+  return await new Promise((res) => cv.toBlob(res, "image/png"));
+}
+async function printProdLabels(L) {
+  const n = L.n || 1;
+  if (HW().kind === "sys") {
+    const b = await prodLabelBlob(L, n);
+    if (await sysPrint(b)) return toast("🖨️ تطبعو " + n + " تيكي");
+  }
+  if (HW().kind && HW().kind !== "sys") {
+    const pr = await hwReconnect();
+    if (pr) {
+      try {
+        if (tsplOn()) {
+          const bytes = await labelFromBlob(await prodLabelBlob(L, 1), true);
+          for (let i = 0; i < n; i++) await pr.write(bytes);
+        } else {
+          const b = await prodLabelBlob(L, n);
+          if (!(HW().mode === "img" && pr.kind === "nat" && await natImgPrint(b))) await pr.write(await escposFromBlob(b, HW().width === "80" ? 576 : 384));
+        }
+        return toast("🖨️ تطبعو " + n + " تيكي · لصقهم على السلعة");
+      } catch (e) {
+        PRN = null;
+        toast("❌ الطابعة: " + (e.message || e) + " · غادي نحلوهم كتصويرة", true);
+      }
+    }
+  } else toast("🔌 ما كاينة حتى طابعة مربوطة · ضغط «ربط الطابعة»", true);
+  let dl = null;
+  try {
+    dl = await getDL();
+  } catch (_) {
+  }
+  if (!dl) return;
+  try {
+    const b = await prodLabelBlob(L, n);
+    await dl.save({ filename: "tiquet-" + String(L.name).slice(0, 20) + ".png", data: b });
+  } catch (e) {
+    if ((e == null ? void 0 : e.code) !== "declined") toast("ما قدرناش نوجدو التيكي", true);
+  }
+}
 function sheetLotsDone(ids, title) {
   openSheet(title, `<p>تسجلو <b>${ids.length}</b> تيكي ديال التتبع. طبعهم ولصق كل واحد على السلعة ديالو.</p><div>${ids.map((id) => {
     var _a;
@@ -22279,6 +22427,10 @@ const ACT = {
   vitshot: () => sheetVitShot(),
   backup: () => sheetBackup(),
   devices: () => sheetDevices(),
+  lblmk: () => {
+    LBL = null;
+    sheetLabelMk();
+  },
   appquit: () => {
     var _a, _b;
     if (!confirm((cartN() ? "🛒 السلة فيها " + cartN() + " حاجة ما تخلصاتش (غادي تبقى محفوظة).\n" : "") + "نسدو التطبيق؟")) return;
