@@ -183,6 +183,9 @@ $('#print').onclick=async()=>{const L=check();if(!L)return;const btn=$('#print')
   btn.disabled=false;btn.textContent='🖨️ طبع دابا'};
 $('#connect').onclick=connect;
 $('#sysprint').onclick=async()=>{const L=check();if(!L)return;const cv=document.createElement('canvas');drawLabel(cv,L);const u=cv.toDataURL('image/png');const n=qty();
+  const w=ST.mode==='tspl'?(+ST.lw||50):(ST.mode==='esc80'?80:58),h=ST.mode==='tspl'?(+ST.lh||30):Math.round(w*.58);
+  let st=document.getElementById('pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st)}
+  st.textContent=`@page{size:${w}mm ${h}mm;margin:0}@media print{#printArea img{width:${w}mm;height:${h}mm;object-fit:contain;page-break-after:always}}`;
   $('#printArea').innerHTML=Array.from({length:n},()=>`<img src="${u}">`).join('');setTimeout(()=>window.print(),150)};
 $('#save').onclick=async()=>{const L=check();if(!L)return;const cv=document.createElement('canvas');drawLabel(cv,L);const bl=await blobOf(cv);const f=new File([bl],'tiquet-'+L.name.slice(0,20)+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return}catch(e){if(e&&e.name==='AbortError')return}}
