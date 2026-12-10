@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#C21E33">
+<title>Morango · تيكي الإنتاج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C21E33;--pink:#FDE8EC;--cream:#FFF8F1;--ink:#2B1B1E;--mut:#7A6266;--line:#ecd9dc;--green:#1F8A5B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:17px}
+header{background:var(--red);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:21px;font-weight:700}
+header small{display:block;opacity:.85;font-size:13px;font-weight:400}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(120,30,40,.07);margin-bottom:12px}
+label{display:block;font-weight:700;margin:10px 0 6px;font-size:15px}
+label:first-child{margin-top:0}
+input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:30px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:52px;height:52px;border-radius:14px;border:0;background:var(--pink);color:var(--red);font-size:26px;font-weight:700}
+.stp input{text-align:center;font-size:22px;font-weight:700;width:90px;flex:0 0 90px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:18px;font-weight:700;margin-top:10px;cursor:pointer}
+.btn.primary{background:var(--red);color:#fff}
+.btn.soft{background:var(--pink);color:var(--red)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-size:16px}
+.btn:disabled{opacity:.6}
+.status{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.dot{width:11px;height:11px;border-radius:50%;background:#bbb;flex:0 0 11px}
+.dot.ok{background:var(--green)}
+.muted{color:var(--mut);font-size:13.5px;font-weight:400}
+#preview{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;max-width:92vw;display:none;z-index:9;text-align:center}
+#toast.bad{background:var(--red)}
+details summary{cursor:pointer;font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;inset:0}
+  #printArea img{width:100%;page-break-after:always;display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><path d="M15 9c-7 0-12 3-12 10 0 8 7 15 12 15s12-7 12-15c0-7-5-10-12-10z" fill="#fff"/><path d="M15 3v6M9 8l6 2 6-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><g fill="#C21E33"><ellipse cx="10" cy="17" rx="1.4" ry="2"/><ellipse cx="15" cy="16" rx="1.4" ry="2"/><ellipse cx="20" cy="17" rx="1.4" ry="2"/><ellipse cx="12.5" cy="22" rx="1.4" ry="2"/><ellipse cx="17.5" cy="22" rx="1.4" ry="2"/><ellipse cx="15" cy="27" rx="1.4" ry="2"/></g></svg>
+  <div><h1>تيكي الإنتاج</h1><small>MORANGO · Étiquettes de production</small></div>
+</header>
+<main>
+  <div class="card">
+    <label for="name">🧁 سمية الأرتيكل</label>
+    <input id="name" list="names" placeholder="مثلا: طرانش أوپيرا" autocomplete="off">
+    <datalist id="names"></datalist>
+    <div class="two">
+      <div><label for="prod">📅 تاريخ الإنتاج</label><input id="prod" type="date"></div>
+      <div><label for="dlc">⏳ آخر أجل (DLC)</label><input id="dlc" type="date"></div>
+    </div>
+    <div class="chips" id="days"></div>
+    <label for="who">👨‍🍳 شكون صايبو</label>
+    <input id="who" list="whos" placeholder="السمية ديالك" autocomplete="off">
+    <datalist id="whos"></datalist>
+    <label>🔢 شحال من تيكي</label>
+    <div class="stp"><button type="button" id="minus" aria-label="نقص">−</button><input id="qty" inputmode="numeric" value="1"><button type="button" id="plus" aria-label="زيد">+</button></div>
+  </div>
+
+  <div class="card">
+    <canvas id="preview" width="576" height="340"></canvas>
+    <button class="btn primary" id="print">🖨️ طبع دابا</button>
+  </div>
+
+  <div class="card">
+    <div class="status"><span class="dot" id="pdot"></span><span id="pname">ما كاينة حتى طابعة مربوطة</span></div>
+    <button class="btn soft" id="connect">🔌 ربط الطابعة (Bluetooth)</button>
+    <details style="margin-top:12px">
+      <summary>⚙️ نوع الطابعة والقياس</summary>
+      <label for="mode">نوع الطابعة</label>
+      <select id="mode">
+        <option value="tspl">طابعة ديال التيكيات (étiquettes · TSPL)</option>
+        <option value="esc58">طابعة ديال الوصل 58 مم (ESC/POS)</option>
+        <option value="esc80">طابعة ديال الوصل 80 مم (ESC/POS)</option>
+      </select>
+      <div id="sizes" class="two">
+        <div><label for="lw">العرض (مم)</label><input id="lw" inputmode="numeric" value="50"></div>
+        <div><label for="lh">الطول (مم)</label><input id="lh" inputmode="numeric" value="30"></div>
+      </div>
+      <p class="muted">قيس التيكي ديال الطابعة بالمسطرة وكتب القياس ديالو. الطابعات اللي كتخدم: Bluetooth فـ Android (Chrome).</p>
+    </details>
+    <button class="btn ghost" id="sysprint">📄 طبع عادي (Imprimer)</button>
+    <button class="btn ghost" id="save">⬇️ حفظ التيكي كتصويرة</button>
+  </div>
+</main>
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const K='morango-etiquette';
+const ST=(()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(_){return {}}})();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(ST))}catch(_){}};
+ST.names=ST.names||[];ST.whos=ST.whos||[];ST.mode=ST.mode||'tspl';ST.lw=ST.lw||50;ST.lh=ST.lh||30;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const fr=s=>s?s.split('-').reverse().join('/'):'—';
+let toastT=0;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
+
+/* ---------- form ---------- */
+function fillLists(){$('#names').innerHTML=ST.names.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">`).join('');$('#whos').innerHTML=ST.whos.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">`).join('')}
+$('#prod').value=today();$('#dlc').value=addD(today(),1);$('#who').value=ST.lastWho||'';
+const DAYS=[1,2,3,4,5,7,15,30];
+function drawChips(){const a=new Date($('#prod').value+'T12:00:00'),b=new Date($('#dlc').value+'T12:00:00');const n=Math.round((b-a)/864e5);
+  $('#days').innerHTML=DAYS.map(k=>`<button type="button" class="chip${n===k?' on':''}" data-d="${k}">+${k} ${k===1?'نهار':'أيام'}</button>`).join('')}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;$('#dlc').value=addD($('#prod').value||today(),+b.dataset.d);drawChips();preview()});
+$('#prod').addEventListener('change',()=>{drawChips();preview()});
+$('#dlc').addEventListener('change',()=>{drawChips();preview()});
+['#name','#who'].forEach(s=>$(s).addEventListener('input',preview));
+const qty=()=>Math.max(1,Math.min(200,Math.round(+$('#qty').value)||1));
+$('#minus').onclick=()=>{$('#qty').value=Math.max(1,qty()-1)};
+$('#plus').onclick=()=>{$('#qty').value=Math.min(200,qty()+1)};
+const data=()=>({name:$('#name').value.trim(),prod:$('#prod').value||today(),dlc:$('#dlc').value||$('#prod').value,who:$('#who').value.trim()});
+
+/* ---------- label drawing ---------- */
+function labelSize(){if(ST.mode==='tspl'){const w=Math.max(20,+ST.lw||50),h=Math.max(15,+ST.lh||30);return {W:Math.round(w*8)-16,H:Math.round(h*8)-16}}const W=ST.mode==='esc80'?576:384;return {W,H:Math.round(W*0.58)}}
+function fitFont(x,txt,max,size,bold){let s=size;do{x.font=`${bold?700:400} ${s}px "IBM Plex Sans Arabic",Tahoma,sans-serif`;if(x.measureText(txt).width<=max)break;s-=1}while(s>10);return s}
+function drawLabel(cv,L){const {W,H}=labelSize();cv.width=W;cv.height=H;const x=cv.getContext('2d');const u=Math.min(W/576,H/330);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.strokeStyle='#000';x.lineWidth=Math.max(2,4*u);
+  const P=Math.max(4,10*u);x.strokeRect(P,P,W-2*P,H-2*P);
+  const hb=Math.max(22,50*u);x.fillRect(P,P,W-2*P,hb);
+  x.direction='rtl';x.textAlign='right';x.textBaseline='middle';const R=W-P-10*u-4,max=W-2*P-20*u-8;
+  x.fillStyle='#fff';fitFont(x,'MORANGO · تيكي الإنتاج',max,Math.round(26*u),true);x.fillText('MORANGO · تيكي الإنتاج',R,P+hb/2);x.fillStyle='#000';
+  const rows=H-2*P-hb;const r1=rows*.30,r2=rows*.20,r3=rows*.26,r4=rows*.24;let y=P+hb;
+  fitFont(x,L.name||'—',max,Math.round(40*u),true);x.fillText(L.name||'—',R,y+r1/2);y+=r1;
+  fitFont(x,'الإنتاج: '+fr(L.prod),max,Math.round(26*u),false);x.fillText('الإنتاج: '+fr(L.prod),R,y+r2/2);y+=r2;
+  const bh=r3*.86;x.fillRect(P+6*u,y+(r3-bh)/2,W-2*P-12*u,bh);x.fillStyle='#fff';fitFont(x,'آخر أجل DLC: '+fr(L.dlc),max-10,Math.round(32*u),true);x.fillText('آخر أجل DLC: '+fr(L.dlc),R-6*u,y+r3/2);x.fillStyle='#000';y+=r3;
+  fitFont(x,'صايبو: '+(L.who||'—'),max,Math.round(24*u),false);x.fillText('صايبو: '+(L.who||'—'),R,y+r4/2)}
+function preview(){drawLabel($('#preview'),data())}
+const blobOf=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+
+/* ---------- raster → printer bytes ---------- */
+function bitsOf(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data;const b=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const k=i*4;if(0.299*d[k]+0.587*d[k+1]+0.114*d[k+2]<160)b[i]=1}return {W,H,b}}
+function tsplBytes(cv,copies){const {W,H,b}=bitsOf(cv);const bw=Math.ceil(W/8);const data=new Uint8Array(bw*H);
+  for(let y=0;y<H;y++)for(let bx=0;bx<bw;bx++){let v=0xff;for(let bit=0;bit<8;bit++){const xx=bx*8+bit;if(xx<W&&b[y*W+xx])v&=~(0x80>>bit)}data[y*bw+bx]=v}
+  const e=new TextEncoder();const gap=2;const head=e.encode(`SIZE ${+ST.lw||50} mm,${+ST.lh||30} mm\r\nGAP ${gap} mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nBITMAP 8,8,${bw},${H},0,`);const tail=e.encode(`\r\nPRINT ${copies},1\r\n`);
+  const out=new Uint8Array(head.length+data.length+tail.length);out.set(head,0);out.set(data,head.length);out.set(tail,head.length+data.length);return out}
+function escBytes(cv,copies){const {W,H,b}=bitsOf(cv);const bw=Math.ceil(W/8);const one=[];const CH=200;
+  for(let y0=0;y0<H;y0+=CH){const h=Math.min(CH,H-y0);one.push(0x1d,0x76,0x30,0,bw&255,bw>>8,h&255,h>>8);for(let y=y0;y<y0+h;y++)for(let bx=0;bx<bw;bx++){let v=0;for(let bit=0;bit<8;bit++){const xx=bx*8+bit;if(xx<W&&b[y*W+xx])v|=0x80>>bit}one.push(v)}}
+  one.push(0x1b,0x64,3);const out=[0x1b,0x40];for(let i=0;i<copies;i++)out.push(...one);out.push(0x1d,0x56,0x42,0);return new Uint8Array(out)}
+
+/* ---------- Bluetooth ---------- */
+const SVC=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','0000ae30-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb'];
+let PRN=null;
+function setStatus(){$('#pdot').className='dot'+(PRN?' ok':'');$('#pname').textContent=PRN?('✅ مربوطة: '+PRN.name):(ST.printer?('الطابعة: '+ST.printer+' · غادي تتربط ملي تطبع'):'ما كاينة حتى طابعة مربوطة')}
+async function openDev(dev){const srv=await dev.gatt.connect();for(const u of SVC){try{const s=await srv.getPrimaryService(u);for(const c of await s.getCharacteristics()){if(c.properties.write||c.properties.writeWithoutResponse){
+  dev.addEventListener('gattserverdisconnected',()=>{PRN=null;setStatus()});
+  return {name:dev.name||'Bluetooth',write:async bytes=>{const n=c.properties.writeWithoutResponse?180:180;for(let i=0;i<bytes.length;i+=n){const part=bytes.slice(i,i+n);if(c.properties.writeWithoutResponse){await c.writeValueWithoutResponse(part);await new Promise(r=>setTimeout(r,8))}else await c.writeValue(part)}}}}}}catch(_){}}
+  throw new Error('ما لقيناش الخدمة ديال الطبع فهاد الطابعة')}
+async function connect(){if(!navigator.bluetooth){toast('Bluetooth ما خدامش هنا. حل الصفحة فـ Chrome ديال Android.',true);return null}
+  try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});PRN=await openDev(dev);ST.printer=PRN.name;
+    if(/TSC|TSPL|label|D41|D45|GG-|XP-|HPRT|Niimbot|Label/i.test(PRN.name)&&ST.mode!=='tspl'&&!ST.modeSet){ST.mode='tspl';$('#mode').value='tspl';syncMode()}
+    save();setStatus();toast('✅ الطابعة تربطات: '+PRN.name);return PRN}
+  catch(e){if(e&&e.name==='NotFoundError')return null;toast('❌ '+(e.message||e),true);return null}}
+async function reconnect(){if(PRN)return PRN;if(navigator.bluetooth&&navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();const d=ds.find(x=>x.name===ST.printer)||ds[0];if(d){PRN=await openDev(d);setStatus();return PRN}}catch(_){}}return null}
+
+/* ---------- actions ---------- */
+function check(){const L=data();if(!L.name){toast('🧁 كتب سمية الأرتيكل',true);$('#name').focus();return null}if(!L.who){toast('👨‍🍳 كتب شكون صايبو',true);$('#who').focus();return null}if(L.dlc<L.prod){toast('⏳ آخر أجل قبل تاريخ الإنتاج',true);return null}
+  if(!ST.names.includes(L.name)){ST.names.unshift(L.name);ST.names=ST.names.slice(0,300)}if(!ST.whos.includes(L.who)){ST.whos.unshift(L.who);ST.whos=ST.whos.slice(0,60)}ST.lastWho=L.who;save();fillLists();return L}
+$('#print').onclick=async()=>{const L=check();if(!L)return;const btn=$('#print');btn.disabled=true;btn.textContent='⏳ كيطبع…';
+  try{let p=await reconnect();if(!p)p=await connect();if(!p){btn.disabled=false;btn.textContent='🖨️ طبع دابا';return}
+    const cv=document.createElement('canvas');drawLabel(cv,L);const n=qty();const bytes=ST.mode==='tspl'?tsplBytes(cv,n):escBytes(cv,n);
+    await p.write(bytes);toast('🖨️ تطبعو '+n+' تيكي · لصقهم على السلعة')}
+  catch(e){PRN=null;setStatus();toast('❌ الطابعة: '+(e.message||e),true)}
+  btn.disabled=false;btn.textContent='🖨️ طبع دابا'};
+$('#connect').onclick=connect;
+$('#sysprint').onclick=async()=>{const L=check();if(!L)return;const cv=document.createElement('canvas');drawLabel(cv,L);const u=cv.toDataURL('image/png');const n=qty();
+  $('#printArea').innerHTML=Array.from({length:n},()=>`<img src="${u}">`).join('');setTimeout(()=>window.print(),150)};
+$('#save').onclick=async()=>{const L=check();if(!L)return;const cv=document.createElement('canvas');drawLabel(cv,L);const bl=await blobOf(cv);const f=new File([bl],'tiquet-'+L.name.slice(0,20)+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+function syncMode(){$('#sizes').style.display=ST.mode==='tspl'?'grid':'none';preview()}
+$('#mode').value=ST.mode;$('#lw').value=ST.lw;$('#lh').value=ST.lh;
+$('#mode').onchange=()=>{ST.mode=$('#mode').value;ST.modeSet=1;save();syncMode()};
+['#lw','#lh'].forEach(s=>$(s).addEventListener('change',()=>{ST.lw=+$('#lw').value||50;ST.lh=+$('#lh').value||30;save();preview()}));
+fillLists();drawChips();syncMode();setStatus();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(preview);
+</script>
+</body>
+</html>
