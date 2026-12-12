@@ -414,7 +414,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261211104356"}</script>
+<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261212160751"}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>/* Morango standalone: Supabase backend behind the same db API the app uses (doc/collection/where/orderBy/limit/onSnapshot) */
 (function(){
@@ -1991,7 +1991,8 @@ function sheetOpenShift(){
    <div class="lbl" style="font-weight:700">💵 Fond de caisse: كتبي شحال من درهم كاين من كل نوع (مثلاً: ديال 0.50 كاين 20 د.م)، والتطبيق كيحسب شحال من قطعة</div>${cashCountHtml('fc')}
    ${moneyIn('sfloat','💵 المجموع ديال fond de caisse (كيتعمر بوحدو)')}${errP}<button class="btn primary block" type="submit">🚀 يلاه نبداو</button>`,async f=>{
     const CC=cashCountRead(f,'fc');if(CC.bad.length)return ferr('⚠️ المبلغ ديال '+CC.bad.join('، ')+' د.م ما كيتقسمش على القطعة/الورقة. صححو.');const fl=num(f.sfloat.value);if(CC.total>0&&Math.abs(CC.total-fl)>0.009)return ferr('⚠️ المجموع ديال القطع والأوراق ('+money(CC.total)+') ماشي هو المبلغ اللي كتبتي ('+money(fl)+').');if(!(fl>=0))return ferr('دخلي المبلغ ديال fond de caisse.');if(openShift(p))return ferr('كاينة نوبة مفتوحة من قبل.');/* a shift waiting for the manager's check never blocks the next shift */{const pp=passPending(p);if(pp.length){closeSheet();setTimeout(()=>sheetRecvPass(pp[0].id),250);return}}
-    busy(f,true);try{await db.collection('shifts').add({pos:p,date:today(),team:f.steam.value,seller:meName(),sellerId:me.id,float:fl,floatDetail:CC.detail,openTs:Date.now(),status:'open',tickets:[],opening:{...stockMap(p)}});closeSheet();S.view='pos';render();toast('بالتوفيق! 🍀')}catch(e){fail(f,e)}
+    busy(f,true);try{/* never two open tills in one shop (double tap, two devices) */if(openShift(p)){busy(f,false);return ferr('🔓 كاينة نوبة محلولة ديجا فهاد المحل. حدث التطبيق.')}try{const q=await db.collection('shifts').where('pos','==',p).where('status','==','open').get();if(q.docs.length){busy(f,false);return ferr('🔓 كاينة نوبة محلولة ديجا فهاد المحل ('+(q.docs[0].data().seller||'')+'). حدث التطبيق.')}}catch(_){}
+    await db.collection('shifts').add({pos:p,date:today(),team:f.steam.value,seller:meName(),sellerId:me.id,float:fl,floatDetail:CC.detail,openTs:Date.now(),status:'open',tickets:[],opening:{...stockMap(p)}});closeSheet();S.view='pos';render();toast('بالتوفيق! 🍀')}catch(e){fail(f,e)}
   },f=>cashCountWire(f,'fc',r=>{if(r.total>0)f.sfloat.value=r.total.toFixed(2)}));
 }
 /* default packaging for the cart: per product line, ceil(qty x per-unit rule) */
