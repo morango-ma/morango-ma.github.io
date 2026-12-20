@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261220065930" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261220075844" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -8980,6 +8980,9 @@ function sheetStaffDisc() {
     });
   });
 }
+const BAG_W = "f_sachet_blanc", BAG_B = "f_sachet_marron";
+const bagLine = (t, p) => t >= 100 ? { item: BAG_B, qty: 1, price: 0, unitCost: costOf(BAG_B, 0, p), bagFree: true } : t >= 50 ? { item: BAG_W, qty: 1, price: 0, unitCost: costOf(BAG_W, 0, p), bagFree: true } : { item: BAG_W, qty: 1, price: 2, unitCost: costOf(BAG_W, 0, p) };
+const bagLbl = (b) => b.item === BAG_B ? "🛍️ ساشي مارون · فابور" : b.price > 0 ? "🛍️ ساشي بلون · " + money(b.price) : "🛍️ ساشي بلون · فابور";
 function sheetCart() {
   var _a;
   if (tempLocked(S.pos)) {
@@ -9012,7 +9015,9 @@ function sheetCart() {
   const bdL = st ? [] : bdElig(cu);
   const bdSel = bdL.find((b) => bdKey(b) === (S.bdOn || {})[p]);
   const bDisc = bdSel ? r2(BD_R * ids.filter(isBdCake).reduce((a, id) => a + c[id] * unitPx(id, c[id], c), 0)) : 0;
-  const total = Math.max(0, r2(gross - useVal - sDisc - bDisc));
+  const total0 = Math.max(0, r2(gross - useVal - sDisc - bDisc));
+  const bagL = (S.bag || {})[p] && S.items[BAG_W] ? bagLine(total0, p) : null;
+  const total = r2(total0 + (bagL ? bagL.price : 0));
   const trR = st ? 0 : TRD();
   const trOn = trR > 0 && ids.some((id) => {
     var _a2;
@@ -9046,7 +9051,7 @@ function sheetCart() {
     const d = r2(total - X.amt);
     return `<div class="alert acc" style="cursor:default;flex-direction:column;align-items:stretch;gap:4px"><b>🔄 تبديل (ريتور ${esc(X.no)}): الزبون عندو ${money(X.amt)}</b><span style="font-size:1.15rem;font-weight:800">${d > 9e-3 ? "💵 خاصو يزيد: " + money(d) : d < -9e-3 ? "↩️ رجعي ليه: " + money(-d) : "✅ نفس الثمن، ما كاين فرق"}</span><span class="muted" style="font-size:.85rem">${money(X.amt)} ترجعو ليه فلاكيس. دوزي الشرية الجديدة عادي.</span><button type="button" class="btn small" onclick="delete S.exch['${p}'];sheetCart()">✖️ ما بقاش التبديل</button></div>`;
   })()}
-   <div class="receipt"><div class="tot"><span>المجموع</span><span>${money(total)}</span></div>${useVal ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم الوفاء −${money(useVal)}</div>` : ""}${sDisc ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم البائعة −${money(sDisc)}</div>` : ""}</div>
+   <button type="button" class="opt" style="flex-direction:row;justify-content:center;gap:8px;padding:12px" data-act="bagtog" aria-pressed="${!!bagL}"><span>${bagL ? bagLbl(bagL) + " ✔️" : "🛍️ الزبون بغا ساشي؟"}</span></button><div class="receipt"><div class="tot"><span>المجموع</span><span>${money(total)}</span></div>${bagL ? `<div class="muted num">${bagL.price > 0 ? "فيه الساشي " + money(bagL.price) + " (الشرية تحت 50 د.م)" : "الساشي فابور"}</div>` : ""}${useVal ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم الوفاء −${money(useVal)}</div>` : ""}${sDisc ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم البائعة −${money(sDisc)}</div>` : ""}</div>
    <div class="quick cgv"><button type="button" data-act="given" data-v="${total}">بالضبط</button>${notes.map((v) => `<button type="button" data-act="given" data-v="${v}">${v}</button>`).join("")}<input id="cgiven" name="cgiven" class="big-in" style="background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px;min-width:0" type="text" inputmode="decimal" placeholder="💵 شحال عطاك؟ *" aria-label="المبلغ اللي عطى الزبون (ضروري)"></div><div id="chg"></div>${errP}
    <div class="btns paybar"><button type="button" class="btn" data-act="cclear">🗑️ فرغ</button>${(S.bonPay || {})[S.pos] ? "" : '<button type="button" class="btn" onclick="sheetBonNew()">📝 البون لكاسيير آخر</button>'}<button class="btn primary paybtn" type="submit">✅ سجل وعطي الوصل</button></div></div>`, async (f) => {
     var _a2, _b, _c, _d;
@@ -9063,7 +9068,10 @@ function sheetCart() {
     const sD = st ? r2(STAFF_R * Math.min(grossT, capL)) : 0;
     const bdS = st ? null : bdElig(cu).find((b) => bdKey(b) === (S.bdOn || {})[p]);
     const bD = bdS ? r2(BD_R * lines.filter((l) => isBdCake(l.item)).reduce((a, l) => a + l.qty * l.price, 0)) : 0;
-    const tot = Math.max(0, r2(grossT - useVal - sD - bD));
+    const tot0 = Math.max(0, r2(grossT - useVal - sD - bD));
+    const bagX = (S.bag || {})[p] && S.items[BAG_W] ? bagLine(tot0, p) : null;
+    if (bagX) lines.push(bagX);
+    const tot = r2(tot0 + (bagX ? bagX.price : 0));
     const given = num(f.cgiven.value);
     if (tot > 0 && !f.cgiven.value.trim()) {
       try {
@@ -9192,6 +9200,7 @@ function sheetCart() {
       }
       S.cart[p] = {};
       S.packEdit[p] = {};
+      if (S.bag) delete S.bag[p];
       if (S.staff) delete S.staff[p];
       if (S.bdOn) delete S.bdOn[p];
       if (S.bdCode) delete S.bdCode[p];
@@ -22814,6 +22823,11 @@ const ACT = {
     delete c[el.dataset.id];
     render();
     if (!$("#sheet").hidden) Object.keys(c).length ? sheetCart() : closeSheet();
+  },
+  bagtog: () => {
+    S.bag = S.bag || {};
+    S.bag[S.pos] = !S.bag[S.pos];
+    sheetCart();
   },
   given: (el) => {
     const i = $("#cgiven");
