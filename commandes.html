@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Morango · طلبيات الكلود كيك</title><meta name="theme-color" content="#4A2716"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--choc:#4A2716;--choc2:#6B3A22;--r:#C21E33;--cream:#FFF4E6;--line:#EBD3BD;--mu:#7d5a46;--g:#1d7a3a;--w:#8a5a00}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;background:#FFF1E3;color:var(--choc);font-family:Cairo,Tahoma,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 12px 40px;display:flex;flex-direction:column;gap:12px}
+.bal{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;font-weight:800}
+h1{margin:4px 0 0;font-size:1.6rem;text-align:center}
+.muted{color:var(--mu);font-size:.92rem}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center}.kpi b{display:block;font-size:1.5rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:70px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--cream);color:var(--choc);font:inherit;font-weight:800;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--choc);color:#fff;border-color:var(--choc)}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card.new{border-color:#e0b44a;background:#fffaf0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.num{font-size:1.4rem}
+.tag{border-radius:999px;padding:3px 10px;font-weight:800;font-size:.85rem;white-space:nowrap}
+.t-new{background:#fff0c7;color:var(--w)}.t-ok,.t-ready{background:#e3f7e6;color:var(--g)}.t-done{background:#eee;color:#555}.t-refuse,.t-cancel{background:#fde5e5;color:#8b1a1a}
+.it{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:2px 0}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btns>*{flex:1;min-width:120px;padding:11px 8px;border-radius:14px;border:none;font:inherit;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+.b-ok{background:var(--g);color:#fff}.b-no{background:#fff;color:#a01818;border:2px solid #e6b3b3!important}.b-rd{background:var(--choc);color:#fff}.b-wa{background:#e9f7ee;color:#136b34}.b-gr{background:var(--cream);color:var(--choc);border:2px solid var(--line)!important}
+.prod{background:var(--cream);border:2px dashed var(--choc2);border-radius:16px;padding:10px 12px}
+.late{color:#a01818;font-weight:800}
+.err{background:#fde5e5;color:#7a1717;border-radius:14px;padding:14px;font-weight:700;text-align:center}
+</style></head>
+<body><main>
+<h1 class="bal">🧁 طلبيات الكلود كيك</h1>
+<div class="muted" style="text-align:center" id="upd">كنحمل…</div>
+<div class="err" id="er" hidden></div>
+<div id="app" hidden>
+ <div class="kpi"><div><span class="muted">🆕 كيتسناو</span><b id="kN">0</b></div><div><span class="muted">✅ مقبولين اليوم</span><b id="kT">0</b></div><div><span class="muted">🛍️ تسلمو اليوم</span><b id="kD">0</b></div></div>
+ <div class="tabs" id="tabs" style="margin-top:10px">
+  <button type="button" data-t="new">🆕 جداد</button><button type="button" data-t="today">اليوم</button><button type="button" data-t="tom">غدا</button><button type="button" data-t="hist">📜 الأرشيف</button>
+ </div>
+ <div class="prod" id="prod" hidden style="margin-top:10px"></div>
+ <div id="list" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
+</div>
+</main>
+<script>window.MORANGO_CFG={"url":"https://brxbykkrbpixrmjricco.supabase.co","key":"sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl"}</script>
+<script>
+const U=window.MORANGO_CFG.url,K=window.MORANGO_CFG.key,$=s=>document.querySelector(s);
+const KEY=(new URLSearchParams(location.hash.slice(1)).get('k')||'').trim();
+const rpc=(fn,body)=>fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>null);if(!r.ok)throw new Error('net');return d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={new:'🆕 كيتسنى التأكيد',ok:'✅ مقبول',ready:'📦 واجد',done:'🛍️ تسلم',refuse:'⛔ مرفوض',cancel:'❌ ملغي'};
+const nm=s=>String(s||'').replace(/^كلود كيك\s*·?\s*/,'').replace(/بولو نوڤيم\s*/,'').trim()||s;
+let L=[],today='',tab='new',seen=null,busy=false,tmr=null;
+const addD=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const dayL=d=>d===today?'اليوم':d===addD(today,1)?'غدا':d===addD(today,-1)?'البارح':d;
+function wa(x){let p=String(x.phone||'').replace(/\D/g,'');if(p.startsWith('0'))p='212'+p.slice(1);
+ const m=x.status==='refuse'?`السلام ${x.name}، مورانڭو روان هنا. سمح لينا، الطلبية ديالك #${x.num} ديال الكلود كيك ما قدرناش نوجدوها${x.note?' ('+x.note+')':''}. نتسناوك مرة أخرى 💛`
+ :x.status==='new'?`السلام ${x.name}، مورانڭو روان هنا بخصوص الطلبية ديالك #${x.num} ديال الكلود كيك.`
+ :`السلام ${x.name}، مورانڭو روان هنا ✅ الطلبية ديالك #${x.num} ديال الكلود كيك ${x.status==='ready'?'واجدة':'تأكدات'}. مرحبا بيك ${dayL(x.date)} مع ${x.time}. من بعد 15 دقيقة كتلغى 🙏\n🔑 كود الحجز: ${x.code}\nhttps://morango-ma.github.io/reserver.html?c=${x.code}`;
+ return 'https://wa.me/'+p+'?text='+encodeURIComponent(m)}
+function lateMin(x){if(x.date!==today)return 0;const [h,m]=String(x.time||'0:0').split(':').map(Number);const n=new Date();return (n.getUTCHours()*60+n.getUTCMinutes())-(h*60+m)}
+function draw(){
+ const F={new:x=>x.status==='new'&&x.date>=today,today:x=>x.date===today,tom:x=>x.date===addD(today,1),hist:x=>x.date<today};
+ $('#kN').textContent=L.filter(F.new).length;
+ $('#kT').textContent=L.filter(x=>x.date===today&&(x.status==='ok'||x.status==='ready')).length;
+ $('#kD').textContent=L.filter(x=>x.date===today&&x.status==='done').length;
+ document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===tab);if(b.dataset.t==='new')b.textContent='🆕 جداد'+(L.filter(F.new).length?' ('+L.filter(F.new).length+')':'')});
+ const rows=L.filter(F[tab]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)*(tab==='hist'?-1:1));
+ const pd=tab==='tom'?addD(today,1):tab==='today'?today:null;
+ if(pd){const m={};L.filter(x=>x.date===pd&&['new','ok','ready'].includes(x.status)).forEach(x=>(x.items||[]).forEach(l=>{const k=nm(l.name||l.item);m[k]=(m[k]||0)+(+l.qty||0)}));const k=Object.keys(m);
+  $('#prod').hidden=!k.length;$('#prod').innerHTML='<b>🧁 خاص يتوجد '+(pd===today?'اليوم':'غدا')+':</b>'+k.map(n=>`<div class="it"><span>${esc(n)}</span><b>× ${m[n]}</b></div>`).join('')}else $('#prod').hidden=true;
+ $('#list').innerHTML=rows.length?rows.map(x=>{const lt=lateMin(x);return `<div class="card${x.status==='new'?' new':''}">
+  <div class="top"><div><b class="num bal">#${esc(x.num)}</b> · <b>${esc(x.name)}</b><div class="muted">${dayL(x.date)} مع <b>${esc(x.time)}</b> · <span dir="ltr">${esc(x.phone)}</span></div>${lt>15&&(x.status==='ok'||x.status==='ready')?`<div class="late">⏰ فات ${lt} دقيقة</div>`:''}</div><span class="tag t-${x.status}">${ST[x.status]||esc(x.status)}</span></div>
+  <div>${(x.items||[]).map(l=>`<div class="it"><span>${esc(nm(l.name||l.item))}</span><b>× ${+l.qty||0}</b></div>`).join('')}<div class="it" style="border:0"><span>المجموع</span><b>${+x.total||0} د.م</b></div></div>
+  ${x.note?`<div class="muted">📝 ${esc(x.note)}</div>`:''}
+  <div class="btns">${x.status==='new'?`<button class="b-ok" data-a="ok" data-id="${x.id}">✅ قبل الطلبية</button><button class="b-no" data-a="refuse" data-id="${x.id}">⛔ رفض</button>`:''}
+  ${x.status==='ok'?`<button class="b-rd" data-a="ready" data-id="${x.id}">📦 واجدة · حطيتها على جنب</button>`:''}
+  ${(x.status==='ok'||x.status==='ready')?`<button class="b-gr" data-a="done" data-id="${x.id}">🛍️ تسلمات</button><button class="b-no" data-a="cancel" data-id="${x.id}">❌ لغي</button>`:''}
+  ${['new','ok','ready','refuse'].includes(x.status)?`<a class="b-wa" target="_blank" rel="noopener" href="${wa(x)}">💬 واتساب للزبون</a>`:''}</div></div>`}).join(''):'<p class="muted" style="text-align:center">ما كاين حتى طلبية هنا.</p>';
+}
+async function load(){clearTimeout(tmr);try{const r=await rpc('cc_staff_list',{p_key:KEY});
+ if(!r||!r.ok){$('#er').hidden=false;$('#er').textContent='⛔ هاد الرابط ما خدامش. طلب الرابط الجديد من الإدارة.';$('#app').hidden=true;$('#upd').hidden=true;return}
+ today=r.today;L=r.list||[];$('#er').hidden=true;$('#app').hidden=false;
+ const nw=L.filter(x=>x.status==='new').map(x=>x.id);if(seen&&nw.some(id=>!seen.includes(id))){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+.35)}catch(_){}tab='new'}seen=nw;
+ if(!busy)draw();$('#upd').hidden=false;$('#upd').textContent='🔄 تحدث مع '+new Date().toLocaleTimeString('fr-MA',{hour:'2-digit',minute:'2-digit'})+' · كيتحدث بوحدو';
+}catch(_){$('#upd').textContent='⚠️ ما كاينش الأنترنت · غادي نعاود'}tmr=setTimeout(load,document.hidden?60000:20000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;draw()};
+$('#list').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;let note=null;
+ if(a==='refuse'){note=prompt('⛔ علاش رافضة؟ (كيبان للزبون)','ما بقاش الستوك');if(note===null)return}
+ if(a==='cancel'&&!confirm('❌ نلغيو هاد الطلبية؟'))return;
+ busy=true;b.disabled=true;try{const r=await rpc('cc_staff_set',{p_key:KEY,p_id:id,p_status:a,p_note:note});if(!r||!r.ok)alert('⚠️ ما تبدلاتش. عاود جرب.')}catch(_){alert('⚠️ ما كاينش الأنترنت.')}busy=false;load()};
+if(!KEY){$('#er').hidden=false;$('#er').textContent='⛔ خاص الرابط الكامل اللي عطاتك الإدارة.';$('#upd').hidden=true}else load();
+</script>
+</body></html>
