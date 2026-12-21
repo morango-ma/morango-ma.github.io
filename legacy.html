@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261220080737" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221100323" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -9600,6 +9600,7 @@ const offBase = (l) => {
   const b = +it.price || 0;
   return b > (+l.price || 0) + 1e-9 ? b : 0;
 };
+const IG_USER = "morango.maroc", IG_URL = "https://instagram.com/morango.maroc";
 async function receiptBlob(sh, t, copy) {
   var _a, _b, _c, _d;
   const cfg = S.cfg || {};
@@ -9851,6 +9852,36 @@ async function receiptBlob(sh, t, copy) {
       R.push({ k: "img", im: bc, w: bc.width, h: bc.height });
       R.push({ k: "c", t: code, sz: Math.round(F * 0.8), b: true });
       R.push({ k: "g", h: P });
+    }
+  }
+  if (copy !== "shop" && copy !== "archive" && !String(copy || "").startsWith("bon") && (copy === "ordl" || !String(copy || "").startsWith("ord"))) {
+    try {
+      const cw = W - 2 * P, qs = W > 400 ? 150 : 110;
+      const q = qrCanvas(IG_URL, qs);
+      const c3 = document.createElement("canvas");
+      c3.width = cw;
+      c3.height = q.height + 8;
+      const y3 = c3.getContext("2d");
+      y3.fillStyle = "#fff";
+      y3.fillRect(0, 0, c3.width, c3.height);
+      y3.drawImage(q, 0, 4);
+      const tx = (q.width + cw) / 2;
+      y3.fillStyle = "#000";
+      y3.textAlign = "center";
+      y3.textBaseline = "middle";
+      y3.direction = "rtl";
+      y3.font = font(Math.round(F * 0.9), true);
+      y3.fillText("📸 تابعونا فإنستغرام", tx, c3.height * 0.3);
+      y3.direction = "ltr";
+      y3.font = font(Math.round(F * 0.95), true);
+      y3.fillText("@" + IG_USER, tx, c3.height * 0.55);
+      y3.direction = "rtl";
+      y3.font = font(Math.round(F * 0.72), false);
+      y3.fillText("سكاني الكود وتابع الجديد ✨", tx, c3.height * 0.8);
+      R.push({ k: "l" });
+      R.push({ k: "img", im: c3, w: c3.width, h: c3.height });
+      R.push({ k: "g", h: P });
+    } catch (_) {
     }
   }
   const lh = (r) => r.k === "l" ? 20 : r.k === "g" ? r.h : r.k === "img" ? r.h : Math.round(r.sz * 1.45);
