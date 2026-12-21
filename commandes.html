@@ -53,9 +53,9 @@ let L=[],today='',tab='new',seen=null,busy=false,tmr=null;
 const addD=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 const dayL=d=>d===today?'اليوم':d===addD(today,1)?'غدا':d===addD(today,-1)?'البارح':d;
 function wa(x){let p=String(x.phone||'').replace(/\D/g,'');if(p.startsWith('0'))p='212'+p.slice(1);
- const m=x.status==='refuse'?`السلام ${x.name}، مورانڭو روان هنا. سمح لينا، الطلبية ديالك #${x.num} ديال الكلود كيك ما قدرناش نوجدوها${x.note?' ('+x.note+')':''}. نتسناوك مرة أخرى 💛`
- :x.status==='new'?`السلام ${x.name}، مورانڭو روان هنا بخصوص الطلبية ديالك #${x.num} ديال الكلود كيك.`
- :`السلام ${x.name}، مورانڭو روان هنا ✅ الطلبية ديالك #${x.num} ديال الكلود كيك ${x.status==='ready'?'واجدة':'تأكدات'}. مرحبا بيك ${dayL(x.date)} مع ${x.time}. من بعد 15 دقيقة كتلغى 🙏\n🔑 كود الحجز: ${x.code}\nhttps://morango-ma.github.io/reserver.html?c=${x.code}`;
+ const m=x.status==='refuse'?`السلام ${x.name}، مورانڭو ميموزا هنا. سمح لينا، الطلبية ديالك #${x.num} ديال الكلود كيك ما قدرناش نوجدوها${x.note?' ('+x.note+')':''}. نتسناوك مرة أخرى 💛`
+ :x.status==='new'?`السلام ${x.name}، مورانڭو ميموزا هنا بخصوص الطلبية ديالك #${x.num} ديال الكلود كيك.`
+ :`السلام ${x.name}، مورانڭو ميموزا هنا ✅ الطلبية ديالك #${x.num} ديال الكلود كيك ${x.status==='ready'?'واجدة':'تأكدات'}. مرحبا بيك ${dayL(x.date)} مع ${x.time}. من بعد 15 دقيقة كتلغى 🙏\n🔑 كود الحجز: ${x.code}\nhttps://morango-ma.github.io/reserver.html?c=${x.code}`;
  return 'https://wa.me/'+p+'?text='+encodeURIComponent(m)}
 function lateMin(x){if(x.date!==today)return 0;const [h,m]=String(x.time||'0:0').split(':').map(Number);const n=new Date();return (n.getUTCHours()*60+n.getUTCMinutes())-(h*60+m)}
 function draw(){

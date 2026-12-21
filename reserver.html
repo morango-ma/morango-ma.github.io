@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Morango · احجز كلود كيك</title><meta name="theme-color" content="#4A2716"><link rel="icon" href="icon-192.png">
-<meta property="og:title" content="احجز الكلود كيك ديالك · Morango"><meta property="og:description" content="الكلود كيك كيسالي بكري · احجز دابا وخودها من مورانڭو روان، سلا الجديدة">
+<meta property="og:title" content="احجز الكلود كيك ديالك · Morango"><meta property="og:description" content="الكلود كيك كيسالي بكري · احجز دابا وخودها من مورانڭو ميموزا، سلا الجديدة">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Cairo:wght@400;600;700;800&display=swap">
 <style>
 :root{--choc:#4A2716;--choc2:#6B3A22;--r:#C21E33;--r2:#8f1424;--pink:#F7C9CF;--cream:#FFF4E6;--gold:#E7B35A;--line:#EBD3BD;--mu:#7d5a46}
@@ -58,7 +58,7 @@ details.trk summary{cursor:pointer;list-style:none;text-align:center;font-size:1
   <p class="err" id="ter" style="margin:0"></p></details>
 
  <form id="f" novalidate style="display:flex;flex-direction:column;gap:14px">
-  <section class="card where"><h2 class="bal">📍 الاستلام فمورانڭو روان</h2><p style="margin:0;font-weight:700">إقامة روان · سلا الجديدة<br><span class="muted" style="direction:ltr;display:block;text-align:right">Morango Rawan · Sala Al Jadida</span></p><a class="mapbtn" href="https://maps.app.goo.gl/RfbGwK1YLVBCw6dR8" target="_blank" rel="noopener">🗺️ شوف الموقع فـ Google Maps</a></section>
+  <section class="card where"><h2 class="bal">📍 الاستلام فمورانڭو ميموزا</h2><p style="margin:0;font-weight:700">ميموزا · سلا الجديدة<br><span class="muted" style="direction:ltr;display:block;text-align:right">Morango Mimoza · Sala Al Jadida</span></p><a class="mapbtn" href="https://maps.app.goo.gl/9oveEeDpWb5cJQhU7" target="_blank" rel="noopener">🗺️ شوف الموقع فـ Google Maps</a></section>
   <section class="card"><h2 class="bal"><span class="n">1</span> ختار الكلود كيك ديالك</h2>
    <div id="menu" style="display:flex;flex-direction:column;gap:8px"><p class="muted">⏳ كنجيبو الأذواق…</p></div>
    <div class="tot"><span>المجموع</span><span id="tot">0 د.م</span></div></section>
@@ -85,15 +85,15 @@ details.trk summary{cursor:pointer;list-style:none;text-align:center;font-size:1
    <div id="oItems" style="border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:2px"></div>
    <div class="row" style="border-top:1px dashed var(--line);padding-top:6px"><span>💵 المجموع (فالمحل)</span><span id="oTot"></span></div></div>
   <p class="rule" style="margin:0">⏰ جي فالوقت. <b>من بعد 15 دقيقة الحجز كيتلغى.</b><br>📸 دير كابتير (capture d'écran) ووري رقم الطلبية فـ La caisse.<br>🔑 حفظ كود الحجز: بيه تقدر تشوف واش الطلبية ديالك واجدة، من أي تيليفون، من «🔎 عندك حجز؟» الفوق.</p>
-  <a class="mapbtn" href="https://maps.app.goo.gl/RfbGwK1YLVBCw6dR8" target="_blank" rel="noopener">🗺️ الموقع ديال مورانڭو روان</a><button class="link" id="again" type="button">➕ حجز آخر</button></section>
+  <a class="mapbtn" href="https://maps.app.goo.gl/9oveEeDpWb5cJQhU7" target="_blank" rel="noopener">🗺️ الموقع ديال مورانڭو ميموزا</a><button class="link" id="again" type="button">➕ حجز آخر</button></section>
 
  <div class="brand"><b>MORANGO</b><div>مورانڭو · سلا الجديدة 💛</div></div>
 </main>
 <script>window.MORANGO_CFG={"url":"https://brxbykkrbpixrmjricco.supabase.co","key":"sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl"}</script>
 <script>
 const U=window.MORANGO_CFG.url,K=window.MORANGO_CFG.key,$=s=>document.querySelector(s);
-const POS={p1:'ميموزا · Mimoza',p2:'مورانڭو روان · Rawan'};const LSK='morango-ccres';
-let menu=[],qty={},pos='p2',day=null,time=null;
+const POS={p1:'مورانڭو ميموزا · Mimoza',p2:'مورانڭو روان · Rawan'};const LSK='morango-ccres';
+let menu=[],qty={},pos='p1',day=null,time=null;
 const rpc=(fn,body)=>fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||'err');return d});
 const pad=n=>String(n).padStart(2,'0');const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dayDate=k=>{const d=new Date();d.setDate(d.getDate()+k);return d};
