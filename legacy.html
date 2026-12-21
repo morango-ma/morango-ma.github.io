@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221105047" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221105214" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -2615,7 +2615,7 @@ async function boot() {
       render();
     }, () => {
     });
-    db.collection("ccres").where("date", ">=", (() => {
+    if (isAdmin()) db.collection("ccres").where("date", ">=", (() => {
       const d = /* @__PURE__ */ new Date();
       d.setDate(d.getDate() - 7);
       return d.toISOString().slice(0, 10);
@@ -4903,7 +4903,7 @@ function lowStockAlerts() {
 function alertsFor0() {
   const r = me.role, A = [];
   try {
-    if (r === "seller" || isMgr()) A.push(...ccAlerts());
+    if (isAdmin()) A.push(...ccAlerts());
   } catch (e) {
     console.warn("cc", e);
   }
@@ -5689,7 +5689,7 @@ function vMore(arr) {
   if (isMgr() || r === "ws" || r === "prod") T.push({ i: "📒", l: "الكتالوج والوصفات", v: "catalog", c: 2 });
   if (isMgr() || r === "ws" || r === "prod" || canBuy()) T.push({ i: "⚙️", l: "المعدات ديال الورشات", a: "eqall", c: 3, b: eqAlerts().length });
   if (isMgr() || r === "seller") T.push({ i: "⭐", l: "الوفاء", v: "loyalty", c: 2 });
-  if (isMgr() || r === "seller" && me.loc === "p2") T.unshift({ i: "🧁", l: "حجوزات الكلود كيك", a: "ccbo", c: 4, b: (() => {
+  if (isAdmin()) T.unshift({ i: "🧁", l: "حجوزات الكلود كيك", a: "ccbo", c: 4, b: (() => {
     try {
       return ccNew().length;
     } catch (_) {
@@ -8906,7 +8906,7 @@ const ccSlot = (x) => {
   return d.getTime();
 };
 const ccLate = (x) => Math.floor((Date.now() - ccSlot(x)) / 6e4);
-const ccMine = (x) => isMgr() || x.pos === (me.loc || S.pos);
+const ccMine = (x) => isAdmin();
 const CCLIVE = ["new", "ok", "ready"];
 const ccOpen = () => (S.ccres || []).filter((x) => (x.status === "ok" || x.status === "ready") && x.date === today() && ccMine(x));
 const ccNew = () => (S.ccres || []).filter((x) => x.status === "new" && x.date >= today() && ccMine(x));
