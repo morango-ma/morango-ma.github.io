@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221100323" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221100448" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -9031,7 +9031,7 @@ function sheetCart() {
     return ((_a2 = S.items[id]) == null ? void 0 : _a2.ws) === "w3";
   });
   const redeemBox = cu ? (cu.vouchers || []).filter((v) => v.status === "active").map((v) => `<button type="button" class="opt" style="flex-direction:row;justify-content:center;gap:8px;padding:12px" data-act="custuse" data-id="${v.id}" aria-pressed="${cu.useV === v.id}"><span class="ico">🎁</span><span>خصم مصادق عليه: ${money(v.amount)} (−${fmt(v.pts)} نقطة)${v.note ? " · " + esc(v.note) : ""}</span></button>`).join("") : "";
-  const notes = [5, 10, 20, 50, 100, 200, 500].filter((v) => v > total).slice(0, 3);
+  const notes = [5, 10, 20, 50, 100, 200, 500].filter((v) => v >= total).slice(0, 3);
   openSheet("💵 الخلاص", `<div class="cc1"><div class="cartl">${ids.map((id) => {
     var _a2;
     return prow(id, money((_a2 = S.items[id]) == null ? void 0 : _a2.price) + " للوحدة", cartQty(id, c[id]));
@@ -9059,7 +9059,7 @@ function sheetCart() {
     return `<div class="alert acc" style="cursor:default;flex-direction:column;align-items:stretch;gap:4px"><b>🔄 تبديل (ريتور ${esc(X.no)}): الزبون عندو ${money(X.amt)}</b><span style="font-size:1.15rem;font-weight:800">${d > 9e-3 ? "💵 خاصو يزيد: " + money(d) : d < -9e-3 ? "↩️ رجعي ليه: " + money(-d) : "✅ نفس الثمن، ما كاين فرق"}</span><span class="muted" style="font-size:.85rem">${money(X.amt)} ترجعو ليه فلاكيس. دوزي الشرية الجديدة عادي.</span><button type="button" class="btn small" onclick="delete S.exch['${p}'];sheetCart()">✖️ ما بقاش التبديل</button></div>`;
   })()}
    <div class="quick" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="opt" style="flex-direction:row;justify-content:center;gap:6px;padding:10px" data-act="bagtog" data-k="w" aria-pressed="${bagK === "w"}"><span>⚪ ساشي بلون · ${total0 >= 50 ? "مجاني" : money(+((_b = S.items[BAG_W]) == null ? void 0 : _b.price) || 2)}</span></button><button type="button" class="opt" style="flex-direction:row;justify-content:center;gap:6px;padding:10px" data-act="bagtog" data-k="b" aria-pressed="${bagK === "b"}"><span>🟤 ساشي مارون · ${total0 >= 100 ? "مجاني" : money(+((_c = S.items[BAG_B]) == null ? void 0 : _c.price) || 4)}</span></button></div><div class="receipt"><div class="tot"><span>المجموع</span><span>${money(total)}</span></div>${bagL ? `<div class="muted num">${bagLbl(bagL)}</div>` : ""}${useVal ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم الوفاء −${money(useVal)}</div>` : ""}${sDisc ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم البائعة −${money(sDisc)}</div>` : ""}</div>
-   <div class="quick cgv"><button type="button" data-act="given" data-v="${total}">بالضبط</button>${notes.map((v) => `<button type="button" data-act="given" data-v="${v}">${v}</button>`).join("")}<input id="cgiven" name="cgiven" class="big-in" style="background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px;min-width:0" type="text" inputmode="decimal" placeholder="💵 شحال عطاك؟ *" aria-label="المبلغ اللي عطى الزبون (ضروري)"></div><div id="chg"></div>${errP}
+   <div class="quick cgv">${notes.map((v) => `<button type="button" data-act="given" data-v="${v}">${v}</button>`).join("")}<input id="cgiven" name="cgiven" class="big-in" style="background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px;min-width:0" type="text" inputmode="decimal" placeholder="💵 شحال عطاك؟ *" aria-label="المبلغ اللي عطى الزبون (ضروري)"></div><div id="chg"></div>${errP}
    <div class="btns paybar"><button type="button" class="btn" data-act="cclear">🗑️ فرغ</button>${(S.bonPay || {})[S.pos] ? "" : '<button type="button" class="btn" onclick="sheetBonNew()">📝 البون لكاسيير آخر</button>'}<button class="btn primary paybtn" type="submit">✅ سجل وعطي الوصل</button></div></div>`, async (f) => {
     var _a2, _b2, _c2, _d;
     const sh = openShift(p);
@@ -9086,7 +9086,7 @@ function sheetCart() {
         f.cgiven.focus();
       } catch (_) {
       }
-      return ferr("💵 دخل شحال عطاك الزبون (ولا كليكي على «بالضبط»).");
+      return ferr("💵 دخل شحال عطاك الزبون بالضبط (البيي ولا الصرف اللي عطاك).");
     }
     if (f.cgiven.value.trim() && !(given >= tot)) return ferr("المبلغ اللي عطى الزبون ناقص على المجموع.");
     busy(f, true);
