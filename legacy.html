@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221154340" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221155232" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -5133,7 +5133,7 @@ function vHome() {
   ALN = A.length;
   setTimeout(inboxBadge, 0);
   const AL = "";
-  return `<div class="hello"><h1>${greet()}، ${esc(me.name)} 👋</h1><p>${((_a = ROLES[me.role]) == null ? void 0 : _a[1]) || ""} ${esc(roleLabel(me))}</p></div>${pushCard()}${AL}${isAdmin() || ccSeller() && me.loc === "p2" ? ccHomeBtn() : ""}${locSwitch()}${invTop}${isAdmin() ? "" : dash}${isAdmin() ? adminDash() : ""}${rosterTodayCard()}${launcher()}${isMgr() || me.role === "seller" ? bdayCard(7) : ""}${invMgr}
+  return `<div class="hello"><h1>${greet()}، ${esc(me.name)} 👋</h1><p>${((_a = ROLES[me.role]) == null ? void 0 : _a[1]) || ""} ${esc(roleLabel(me))}</p></div>${pushCard()}${AL}${isAdmin() || ccSeller() ? ccHomeBtn() : ""}${locSwitch()}${invTop}${isAdmin() ? "" : dash}${isAdmin() ? adminDash() : ""}${rosterTodayCard()}${launcher()}${isMgr() || me.role === "seller" ? bdayCard(7) : ""}${invMgr}
   ${A.length ? "" : `<section class="card">${emptyB("✨", "كلشي مزيان، ما كاين حتى تنبيه.")}</section>`}`;
 }
 function vProd() {
@@ -5689,7 +5689,7 @@ function vMore(arr) {
   if (isMgr() || r === "ws" || r === "prod") T.push({ i: "📒", l: "الكتالوج والوصفات", v: "catalog", c: 2 });
   if (isMgr() || r === "ws" || r === "prod" || canBuy()) T.push({ i: "⚙️", l: "المعدات ديال الورشات", a: "eqall", c: 3, b: eqAlerts().length });
   if (isMgr() || r === "seller") T.push({ i: "⭐", l: "الوفاء", v: "loyalty", c: 2 });
-  if (isAdmin() || r === "seller" && me.loc === "p2") T.unshift({ i: "🧁", l: isAdmin() ? "حجوزات الكلود كيك" : "طلبيات الكلود كيك", a: "ccbo", c: 4, b: (() => {
+  if (isAdmin() || r === "seller") T.unshift({ i: "🧁", l: isAdmin() ? "حجوزات الكلود كيك" : "طلبيات الكلود كيك", a: "ccbo", c: 4, b: (() => {
     try {
       return ccNew().length;
     } catch (_) {
@@ -8907,7 +8907,7 @@ const ccSlot = (x) => {
 };
 const ccLate = (x) => Math.floor((Date.now() - ccSlot(x)) / 6e4);
 const ccSeller = () => !isAdmin() && (me == null ? void 0 : me.role) === "seller";
-const ccMine = (x) => isAdmin() || ccSeller() && x.pos === (me.loc || S.pos) && ["ok", "ready", "done"].includes(x.status);
+const ccMine = (x) => isAdmin() || ccSeller() && ["ok", "ready", "done"].includes(x.status);
 const CCLIVE = ["new", "ok", "ready"];
 const ccOpen = () => (S.ccres || []).filter((x) => (x.status === "ok" || x.status === "ready") && x.date === today() && ccMine(x));
 const ccNew = () => !isAdmin() ? [] : (S.ccres || []).filter((x) => x.status === "new" && x.date >= today() && ccMine(x));
@@ -9055,7 +9055,7 @@ function sheetCcBO(tab) {
   const T = (k, l) => `<button type="button" class="chip" data-cct="${k}" aria-pressed="${tab === k}" style="${tab === k ? "background:#c8102e;color:#fff;border-color:#c8102e" : ""}">${l}</button>`;
   const sum = all.filter((x) => x.date === today());
   const dn = sum.filter((x) => x.status === "done");
-  openSheet(ccSeller() ? "🧁 طلبيات الكلود كيك" : "🧁 حجوزات الكلود كيك · Back office", `${ccSeller() ? `<p class="muted" style="margin:0">هادو الطلبيات المقبولة. ملي يجي الزبون، ورك على الطلبية ← «🛒 جا · دخلها لـ La caisse» وخلصو عادي.</p>` : ""}<div class="box" style="gap:4px"${ccSeller() ? " hidden" : ""}><div class="prow"><span>🆕 كيتسناو التأكيد</span><b>${all.filter(F.new).length}</b></div><div class="prow"><span>📋 حجوزات اليوم</span><b>${sum.filter((x) => x.status !== "refuse").length} · ${fmt(sum.filter((x) => x.status !== "refuse" && x.status !== "cancel").reduce((a, x) => a + (+x.qty || 0), 0))} حبة</b></div><div class="prow"><span>🛍️ تسلمو اليوم</span><b>${dn.length} · ${money(dn.reduce((a, x) => a + (+x.total || 0), 0))}</b></div></div>
+  openSheet(ccSeller() ? "🧁 طلبيات الكلود كيك" : "🧁 حجوزات الكلود كيك · Back office", `${ccSeller() ? `<p class="muted" style="margin:0">هادو الطلبيات المقبولة (كيتخلصو فروان ولا فميموزا). ملي يجي الزبون، ورك على الطلبية ← «🛒 جا · دخلها لـ La caisse» وخلصو عادي.</p>` : ""}<div class="box" style="gap:4px"${ccSeller() ? " hidden" : ""}><div class="prow"><span>🆕 كيتسناو التأكيد</span><b>${all.filter(F.new).length}</b></div><div class="prow"><span>📋 حجوزات اليوم</span><b>${sum.filter((x) => x.status !== "refuse").length} · ${fmt(sum.filter((x) => x.status !== "refuse" && x.status !== "cancel").reduce((a, x) => a + (+x.qty || 0), 0))} حبة</b></div><div class="prow"><span>🛍️ تسلمو اليوم</span><b>${dn.length} · ${money(dn.reduce((a, x) => a + (+x.total || 0), 0))}</b></div></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap">${ccSeller() ? T("today", "اليوم") + T("tom", "غدا") : T("live", "🔴 المفتوحين") + T("new", "🆕 جداد") + T("today", "اليوم") + T("tom", "غدا") + T("hist", "📜 الأرشيف")}</div>
  ${(tab === "today" || tab === "tom" || tab === "live") && pk.length ? `<div class="box" style="gap:2px"><b>🧁 خاص يتوجد ${pd === today() ? "اليوم" : "غدا"}:</b>${pk.map((k) => `<div class="prow"><span>${esc(iname(k) || k)}</span><b>× ${fmt(pm[k])}</b></div>`).join("")}</div>` : ""}
  ${L.length ? L.map((r) => `<button type="button" class="opt" style="flex-direction:row;justify-content:space-between;align-items:center;padding:8px 12px;text-align:right" data-ccgo="${r.id}"><span><b>#${esc(r.num || "")} · ${esc(r.name || "")}</b><br><small class="muted">${ccDay(r.date)} ${esc(r.time || "")} · ${fmt(+r.qty || 0)} حبة · ${money(+r.total || 0)}</small></span><span class="tag${r.status === "new" ? " warn" : r.status === "ok" || r.status === "ready" || r.status === "done" ? " good" : ""}">${CCST[r.status] || r.status}</span></button>`).join("") : '<p class="muted">ما كاين حتى طلب هنا.</p>'}
