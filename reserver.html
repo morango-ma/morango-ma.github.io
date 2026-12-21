@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Morango · احجز كلود كيك</title><meta name="theme-color" content="#4A2716"><link rel="icon" href="icon-192.png">
-<meta property="og:title" content="احجز الكلود كيك ديالك · Morango"><meta property="og:description" content="الكلود كيك كيسالي بكري · احجز دابا وجي ضامن الحلوة ديالك">
+<meta property="og:title" content="احجز الكلود كيك ديالك · Morango"><meta property="og:description" content="الكلود كيك كيسالي بكري · احجز دابا وخودها من مورانڭو روان، سلا الجديدة">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Cairo:wght@400;600;700;800&display=swap">
 <style>
 :root{--choc:#4A2716;--choc2:#6B3A22;--r:#C21E33;--r2:#8f1424;--pink:#F7C9CF;--cream:#FFF4E6;--gold:#E7B35A;--line:#EBD3BD;--mu:#7d5a46}
@@ -43,6 +43,7 @@ input:focus{border-color:var(--r)}input[type=tel]{direction:ltr;text-align:right
 .row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
 .muted{color:var(--mu);font-size:.9rem;text-align:center}
 .brand{text-align:center;margin-top:4px}.brand b{font-family:"Baloo Bhaijaan 2",serif;color:var(--r);font-size:1.5rem;letter-spacing:.08em}.brand div{color:var(--mu)}
+.mapbtn{display:block;text-align:center;padding:12px;border-radius:14px;background:var(--choc);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 0 #2c160c}
 .link{background:none;border:none;color:var(--r);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 </style></head><body>
 <svg class="drip" viewBox="0 0 1080 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#4A2716" d="M0 0H1080V40C1050 40 1045 80 1020 80 995 80 995 50 965 50 935 50 940 110 905 110 870 110 878 60 845 60 812 60 815 80 790 80 765 80 760 40 730 40 700 40 702 95 668 95 634 95 640 55 610 55 580 55 585 115 548 115 511 115 520 60 488 60 456 60 460 85 432 85 404 85 402 48 372 48 342 48 348 100 312 100 276 100 284 58 252 58 220 58 226 88 196 88 166 88 168 44 138 44 108 44 112 105 76 105 40 105 52 58 24 58 8 58 4 64 0 66Z"/></svg>
@@ -50,18 +51,16 @@ input:focus{border-color:var(--r)}input[type=tel]{direction:ltr;text-align:right
  <div class="hero"><span class="kick">⏳ كيسالي بكري · Réservez</span><div class="ic">🧁</div><h1 class="bal">احجز <span>كلود كيك</span></h1><p>Bolo Nuvem · احجز دابا وجي ضامن الحلوة ديالك</p></div>
 
  <form id="f" novalidate style="display:flex;flex-direction:column;gap:14px">
-  <section class="card"><h2 class="bal"><span class="n">1</span> فين غادي تجي؟</h2>
-   <div class="seg" id="pos"><button type="button" data-p="p1">🏪 ميموزا<small>Mimoza</small></button><button type="button" data-p="p2">🏪 روان<small>Rawan</small></button></div></section>
-
-  <section class="card"><h2 class="bal"><span class="n">2</span> ختار الكلود كيك ديالك</h2>
+  <section class="card where"><h2 class="bal">📍 الاستلام فمورانڭو روان</h2><p style="margin:0;font-weight:700">إقامة روان · سلا الجديدة<br><span class="muted" style="direction:ltr;display:block;text-align:right">Morango Rawan · Sala Al Jadida</span></p><a class="mapbtn" href="https://maps.app.goo.gl/RfbGwK1YLVBCw6dR8" target="_blank" rel="noopener">🗺️ شوف الموقع فـ Google Maps</a></section>
+  <section class="card"><h2 class="bal"><span class="n">1</span> ختار الكلود كيك ديالك</h2>
    <div id="menu" style="display:flex;flex-direction:column;gap:8px"><p class="muted">⏳ كنجيبو الأذواق…</p></div>
    <div class="tot"><span>المجموع</span><span id="tot">0 د.م</span></div></section>
 
-  <section class="card"><h2 class="bal"><span class="n">3</span> إمتى غادي تجي؟</h2>
+  <section class="card"><h2 class="bal"><span class="n">2</span> إمتى غادي تجي؟</h2>
    <div class="seg" id="day"><button type="button" data-d="0">اليوم<small id="d0"></small></button><button type="button" data-d="1">غدا<small id="d1"></small></button></div>
    <div class="times" id="times"></div></section>
 
-  <section class="card"><h2 class="bal"><span class="n">4</span> المعلومات ديالك</h2>
+  <section class="card"><h2 class="bal"><span class="n">3</span> المعلومات ديالك</h2>
    <label>السمية<input id="nm" autocomplete="name" maxlength="40" placeholder="السمية الكاملة"></label>
    <label>رقم التيليفون<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
    <div class="rule">⏰ <b>مهم:</b> جي فالوقت اللي ختاريتي. <b>إلا فاتو 15 دقيقة</b> من بعد الوقت وما جيتيش، <b>الحجز كيتلغى</b> والكلود كيك كتمشي لزبون آخر.<br>💵 الخلاص فالمحل فاش تجي.</div>
@@ -77,15 +76,15 @@ input:focus{border-color:var(--r)}input[type=tel]{direction:ltr;text-align:right
    <div id="oItems" style="border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:2px"></div>
    <div class="row" style="border-top:1px dashed var(--line);padding-top:6px"><span>💵 المجموع (فالمحل)</span><span id="oTot"></span></div></div>
   <p class="rule" style="margin:0">⏰ جي فالوقت. <b>من بعد 15 دقيقة الحجز كيتلغى.</b><br>📸 دير كابتير (capture d'écran) ووري رقم الحجز فالكاشة.</p>
-  <button class="link" id="again" type="button">➕ حجز آخر</button></section>
+  <a class="mapbtn" href="https://maps.app.goo.gl/RfbGwK1YLVBCw6dR8" target="_blank" rel="noopener">🗺️ الموقع ديال مورانڭو روان</a><button class="link" id="again" type="button">➕ حجز آخر</button></section>
 
  <div class="brand"><b>MORANGO</b><div>مورانڭو · سلا الجديدة 💛</div></div>
 </main>
 <script>window.MORANGO_CFG={"url":"https://brxbykkrbpixrmjricco.supabase.co","key":"sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl"}</script>
 <script>
 const U=window.MORANGO_CFG.url,K=window.MORANGO_CFG.key,$=s=>document.querySelector(s);
-const POS={p1:'ميموزا · Mimoza',p2:'روان · Rawan'};const LSK='morango-ccres';
-let menu=[],qty={},pos=null,day=null,time=null;
+const POS={p1:'ميموزا · Mimoza',p2:'مورانڭو روان · Rawan'};const LSK='morango-ccres';
+let menu=[],qty={},pos='p2',day=null,time=null;
 const rpc=(fn,body)=>fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||'err');return d});
 const pad=n=>String(n).padStart(2,'0');const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dayDate=k=>{const d=new Date();d.setDate(d.getDate()+k);return d};
@@ -99,7 +98,6 @@ $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(
 function paintTimes(){const out=[];const now=new Date();for(let h=8;h<=21;h++)for(const mi of [0,30]){if(h===21&&mi>30)continue;const t=pad(h)+':'+pad(mi);let dis=day===null;if(day===0){const d=new Date();d.setHours(h,mi,0,0);dis=d.getTime()<now.getTime()+30*60000}out.push(`<button type="button" class="chip${time===t?' on':''}" data-t="${t}"${dis?' disabled':''}>${t}</button>`)}
  $('#times').innerHTML=day===null?'<p class="muted" style="grid-column:1/-1">ختار النهار الأول</p>':out.join('');if(day===0&&!out.some(x=>!x.includes('disabled')))$('#times').innerHTML='<p class="muted" style="grid-column:1/-1">اليوم ما بقاش الوقت · ختار غدا 🙏</p>'}
 $('#times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;time=b.dataset.t;paintTimes()});
-document.querySelectorAll('#pos [data-p]').forEach(b=>b.onclick=()=>{pos=b.dataset.p;document.querySelectorAll('#pos [data-p]').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('#day [data-d]').forEach(b=>b.onclick=()=>{day=+b.dataset.d;time=null;document.querySelectorAll('#day [data-d]').forEach(x=>x.classList.toggle('on',x===b));paintTimes()});
 paintTimes();
 rpc('cc_menu').then(d=>{menu=Array.isArray(d)?d:[];paintMenu()}).catch(()=>{$('#menu').innerHTML='<p class="err">⚠️ ما كاينش الأنترنت، عاود حل الصفحة.</p>'});
@@ -110,7 +108,7 @@ function showOk(d){$('#f').hidden=true;$('#ok').hidden=false;window.scrollTo(0,0
 try{const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code&&sv.date>=ymd(new Date()))showOk(sv)}catch(_){}
 $('#again').onclick=()=>{try{localStorage.removeItem(LSK)}catch(_){}qty={};time=null;$('#ok').hidden=true;$('#f').hidden=false;paintMenu();paintTimes()};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();$('#er').textContent='';const nm=$('#nm').value.trim(),ph=$('#ph').value.trim();
- if(!pos)return $('#er').textContent=ERR.pos;if(!Object.keys(qty).length)return $('#er').textContent=ERR.items;if(day===null)return $('#er').textContent=ERR.date;if(!time)return $('#er').textContent=ERR.time;if(nm.length<2)return $('#er').textContent=ERR.name;if(ph.replace(/\D/g,'').length<9)return $('#er').textContent=ERR.phone;
+ if(!Object.keys(qty).length)return $('#er').textContent=ERR.items;if(day===null)return $('#er').textContent=ERR.date;if(!time)return $('#er').textContent=ERR.time;if(nm.length<2)return $('#er').textContent=ERR.name;if(ph.replace(/\D/g,'').length<9)return $('#er').textContent=ERR.phone;
  $('#go').disabled=true;$('#go').textContent='⏳ …';
  try{const d=await rpc('cc_reserve',{p_phone:ph,p_name:nm,p_pos:pos,p_date:ymd(dayDate(day)),p_time:time,p_items:qty});if(!d||!d.ok){$('#er').textContent=ERR[d&&d.err]||'⚠️ وقع مشكل، عاود جرب.';return}
   showOk(d);try{localStorage.setItem(LSK,JSON.stringify(d))}catch(_){}
