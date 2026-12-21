@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221100448" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221103957" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -2612,6 +2612,13 @@ async function boot() {
       const prev = S.sreq || null;
       S.sreq = q.docs.map((d) => __spreadValues({ id: d.id }, d.data())).sort((a, b) => b.ts - a.ts);
       sreqWatch(prev);
+      render();
+    }, () => {
+    });
+    db.collection("ccres").where("date", ">=", today()).onSnapshot((q) => {
+      const prev = S.ccres || null;
+      S.ccres = q.docs.map((d) => __spreadValues({ id: d.id }, d.data()));
+      ccWatch(prev);
       render();
     }, () => {
     });
@@ -4891,6 +4898,11 @@ function lowStockAlerts() {
 }
 function alertsFor0() {
   const r = me.role, A = [];
+  try {
+    if (r === "seller" || isMgr()) A.push(...ccAlerts());
+  } catch (e) {
+    console.warn("cc", e);
+  }
   if (isMgr()) sreqWait().forEach((x) => A.push(`<button class="alert warn" style="border:0;width:100%;text-align:start" data-act="sreqapv" data-id="${x.id}"><div class="lead"><span class="em">👩‍🍳</span><div><b>${esc(x.name || "")} بغات تشري ب −10% · ${esc(LOC[x.pos] || "")}</b><div class="muted">${hm(x.ts)} · ضغط باش توافق ولا ترفض</div></div></div></button>`));
   try {
     A.push(...lowStockAlerts());
@@ -8878,6 +8890,94 @@ function sheetCartAdd() {
 }
 const SREQ_TTL = 30 * 6e4;
 const sreqWait = () => (S.sreq || []).filter((x) => x.status === "wait" && Date.now() - (+x.ts || 0) < SREQ_TTL);
+const ccSlot = (x) => {
+  const d = /* @__PURE__ */ new Date(x.date + "T" + (x.time || "00:00") + ":00");
+  return d.getTime();
+};
+const ccLate = (x) => Math.floor((Date.now() - ccSlot(x)) / 6e4);
+const ccMine = (x) => isMgr() || x.pos === (me.loc || S.pos);
+const ccOpen = () => (S.ccres || []).filter((x) => (x.status === "new" || x.status === "ready") && x.date === today() && ccMine(x));
+const ccItems = (x) => (x.items || []).map((l) => esc(iname(l.item) || l.name || "") + " × " + fmt(l.qty)).join(" · ");
+function ccWatch(prev) {
+  if (!prev) return;
+  const seen = new Set(prev.map((x) => x.id));
+  (S.ccres || []).forEach((x) => {
+    if (seen.has(x.id) || x.status !== "new" || !ccMine(x)) return;
+    toast("🧁 حجز كلود كيك جديد: " + (x.name || "") + " · " + (x.date === today() ? "اليوم" : x.date) + " " + (x.time || "") + " · " + (x.qty || "") + " حبة");
+    try {
+      navigator.vibrate && navigator.vibrate([200, 100, 200]);
+    } catch (_) {
+    }
+  });
+}
+function ccAlerts() {
+  const A = [];
+  ccOpen().sort((a, b) => (a.time || "").localeCompare(b.time || "")).forEach((x) => {
+    const late = ccLate(x);
+    const lt = late > 15 ? `<span class="tag warn">⏰ فات ${late} دقيقة · تقدر تلغيه</span>` : x.status === "ready" ? '<span class="tag good">📦 واجد</span>' : '<span class="tag warn">جهزو</span>';
+    A.push(`<div class="alert${late > 15 ? " warn" : " acc"}" data-act="ccopen" data-id="${x.id}"><div class="lead"><span class="em">🧁</span><div><b>حجز ${esc(x.time || "")} · ${esc(x.name || "")} · #${esc(x.code || "")}</b><div class="muted">${ccItems(x)}${isMgr() ? " · " + esc(LOC[x.pos] || "") : ""}</div></div></div>${lt}</div>`);
+  });
+  const tm = (S.ccres || []).filter((x) => x.status === "new" && x.date > today() && ccMine(x));
+  if (tm.length) A.push(`<div class="alert" data-act="ccopen" data-id="${tm[0].id}"><div class="lead"><span class="em">📅</span><div><b>${tm.length} حجز كلود كيك لغدا</b><div class="muted">${tm.reduce((a, x) => a + (+x.qty || 0), 0)} حبة · ضغط باش تشوف</div></div></div></div>`);
+  return A;
+}
+async function ccSet(x, st) {
+  try {
+    await db.doc("ccres/" + x.id).update({ status: st, [st + "By"]: meName(), [st + "Ts"]: Date.now() });
+    x.status = st;
+    return true;
+  } catch (e) {
+    toast("❌ " + e.message, true);
+    return false;
+  }
+}
+function sheetCcRes(id) {
+  const x = (S.ccres || []).find((r) => r.id === id);
+  if (!x) return toast("الحجز ما بقاش", true);
+  const late = ccLate(x);
+  const L = (S.ccres || []).filter((r) => r.date === x.date && ccMine(r) && (r.status === "new" || r.status === "ready")).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  openSheet("🧁 حجز كلود كيك #" + (x.code || ""), `<div class="box" style="gap:6px"><div class="prow"><span>👤 الزبون</span><b>${esc(x.name || "")}</b></div><div class="prow"><span>📞 التيليفون</span><a href="tel:${esc(x.phone || "")}" style="direction:ltr"><b>${esc(x.phone || "")}</b></a></div><div class="prow"><span>🏪 المحل</span><b>${esc(LOC[x.pos] || "")}</b></div><div class="prow"><span>📅 الوقت</span><b>${x.date === today() ? "اليوم" : esc(x.date)} · ${esc(x.time || "")}</b></div>
+  ${(x.items || []).map((l) => `<div class="prow"><span>🧁 ${esc(iname(l.item) || l.name || "")}</span><b>× ${fmt(l.qty)}</b></div>`).join("")}<div class="prow"><span>💵 المجموع</span><b>${money(+x.total || 0)}</b></div><div class="prow"><span>📌 الحالة</span><b>${{ new: "🆕 جديد", ready: "📦 واجد (محطوط على جنب)", done: "✅ تسلم", cancel: "❌ ملغي" }[x.status] || x.status}</b></div></div>
+  ${late > 15 && (x.status === "new" || x.status === "ready") ? `<p class="alert warn" style="margin:0">⏰ فاتت ${late} دقيقة على الوقت ديالو. تقدر تلغي الحجز وتبيع الكلود كيك لزبون آخر.</p>` : ""}
+  ${x.status === "new" || x.status === "ready" ? `<div class="two">${x.status === "new" ? '<button type="button" class="btn" data-cc="ready">📦 حطيتها على جنب</button>' : ""}<button type="button" class="btn primary" data-cc="sell">🛒 جا · دخلها للكاشة</button></div><button type="button" class="btn" data-cc="cancel" style="color:var(--bad)">❌ لغي الحجز</button>` : ""}
+  ${L.length > 1 ? `<p class="muted" style="margin:8px 0 0">📋 الحجوزات ديال ${x.date === today() ? "اليوم" : esc(x.date)} (${L.length}):</p>` + L.map((r) => `<button type="button" class="opt" style="flex-direction:row;justify-content:space-between;padding:8px 12px" data-ccgo="${r.id}" aria-pressed="${r.id === x.id}"><span>${esc(r.time || "")} · ${esc(r.name || "")}</span><span class="muted">${fmt(+r.qty || 0)} حبة${r.status === "ready" ? " · 📦" : ""}</span></button>`).join("") : ""}`);
+  $("#sheet").querySelectorAll("[data-ccgo]").forEach((b) => b.onclick = () => sheetCcRes(b.dataset.ccgo));
+  $("#sheet").querySelectorAll("[data-cc]").forEach((b) => b.onclick = async () => {
+    const a = b.dataset.cc;
+    if (a === "ready") {
+      if (await ccSet(x, "ready")) {
+        toast("📦 الحجز محطوط على جنب");
+        sheetCcRes(x.id);
+      }
+      return;
+    }
+    if (a === "cancel") {
+      if (!confirm("❌ نلغيو الحجز ديال " + (x.name || "") + "؟")) return;
+      if (await ccSet(x, "cancel")) {
+        closeSheet();
+        toast("❌ الحجز تلغى");
+        render();
+      }
+      return;
+    }
+    if (a === "sell") {
+      if (x.pos !== S.pos) return toast("⚠️ هاد الحجز ديال " + (LOC[x.pos] || "") + ". بدل المحل الأول.", true);
+      const c = cartOf(S.pos);
+      (x.items || []).forEach((l) => {
+        if (S.items[l.item]) c[l.item] = (c[l.item] || 0) + (+l.qty || 0);
+      });
+      if (await ccSet(x, "done")) {
+        closeSheet();
+        toast("🛒 الحجز دخل للكاشة · خلص الزبون");
+        render();
+        try {
+          sheetCart();
+        } catch (_) {
+        }
+      }
+    }
+  });
+}
 function sreqWatch(prev) {
   const seen = new Set((prev || []).map((x) => x.id + x.status));
   const mine = window.__sreqMine || {};
@@ -23008,6 +23108,7 @@ const ACT = {
   shopx: () => sheetShopX(),
   shopxapv: (el) => sheetShopXApv(el.dataset.id),
   sreqapv: (el) => sheetSreqApv(el.dataset.id),
+  ccopen: (el) => sheetCcRes(el.dataset.id),
   pushon: () => pushSub(true),
   ochef: (el) => sheetOrdChef(el.dataset.id, el.dataset.w, el.dataset.d),
   oprice: (el) => sheetOrdPrice(el.dataset.id),
