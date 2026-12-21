@@ -418,7 +418,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221105528" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221121506" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -5133,7 +5133,7 @@ function vHome() {
   ALN = A.length;
   setTimeout(inboxBadge, 0);
   const AL = "";
-  return `<div class="hello"><h1>${greet()}، ${esc(me.name)} 👋</h1><p>${((_a = ROLES[me.role]) == null ? void 0 : _a[1]) || ""} ${esc(roleLabel(me))}</p></div>${pushCard()}${AL}${locSwitch()}${invTop}${isAdmin() ? "" : dash}${isAdmin() ? adminDash() : ""}${rosterTodayCard()}${launcher()}${isMgr() || me.role === "seller" ? bdayCard(7) : ""}${invMgr}
+  return `<div class="hello"><h1>${greet()}، ${esc(me.name)} 👋</h1><p>${((_a = ROLES[me.role]) == null ? void 0 : _a[1]) || ""} ${esc(roleLabel(me))}</p></div>${pushCard()}${AL}${isAdmin() ? ccHomeBtn() : ""}${locSwitch()}${invTop}${isAdmin() ? "" : dash}${isAdmin() ? adminDash() : ""}${rosterTodayCard()}${launcher()}${isMgr() || me.role === "seller" ? bdayCard(7) : ""}${invMgr}
   ${A.length ? "" : `<section class="card">${emptyB("✨", "كلشي مزيان، ما كاين حتى تنبيه.")}</section>`}`;
 }
 function vProd() {
@@ -9025,6 +9025,14 @@ function sheetCcRes(id) {
       }
     }
   });
+}
+function ccHomeBtn() {
+  try {
+    const n = ccNew().length, t = (S.ccres || []).filter((x) => x.date === today() && (x.status === "ok" || x.status === "ready")).length;
+    return `<button type="button" class="btn${n ? " primary" : ""} block" data-act="ccbo" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:1.05rem;margin:8px 0"><span>🧁 <b>حجوزات الكلود كيك</b> (Back office)</span><span>${n ? `<span class="badge" style="position:static;margin-inline-start:6px">🆕 ${n}</span>` : ""} ${t ? `· ${t} مقبولين اليوم` : ""}</span></button>`;
+  } catch (e) {
+    return "";
+  }
 }
 function sheetCcBO(tab) {
   tab = tab || "live";
