@@ -44,6 +44,7 @@ input:focus{border-color:var(--r)}input[type=tel]{direction:ltr;text-align:right
 .muted{color:var(--mu);font-size:.9rem;text-align:center}
 .brand{text-align:center;margin-top:4px}.brand b{font-family:"Baloo Bhaijaan 2",serif;color:var(--r);font-size:1.5rem;letter-spacing:.08em}.brand div{color:var(--mu)}
 .mapbtn{display:block;text-align:center;padding:12px;border-radius:14px;background:var(--choc);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 0 #2c160c}
+.stx{border-radius:16px;padding:14px;font-weight:800;text-align:center;line-height:1.6;display:block}.stx small{display:block;font-weight:600;opacity:.85;margin-top:4px}.stx.w{background:#fff6dd;border:2px dashed #e0b44a;color:#6b4a00}.stx.g{background:#e3f7e6;border:2px solid #3aa55a;color:#16592a}.stx.b{background:#fde5e5;border:2px solid #d24a4a;color:#7a1717}
 .link{background:none;border:none;color:var(--r);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 </style></head><body>
 <svg class="drip" viewBox="0 0 1080 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#4A2716" d="M0 0H1080V40C1050 40 1045 80 1020 80 995 80 995 50 965 50 935 50 940 110 905 110 870 110 878 60 845 60 812 60 815 80 790 80 765 80 760 40 730 40 700 40 702 95 668 95 634 95 640 55 610 55 580 55 585 115 548 115 511 115 520 60 488 60 456 60 460 85 432 85 404 85 402 48 372 48 342 48 348 100 312 100 276 100 284 58 252 58 220 58 226 88 196 88 166 88 168 44 138 44 108 44 112 105 76 105 40 105 52 58 24 58 8 58 4 64 0 66Z"/></svg>
@@ -63,19 +64,20 @@ input:focus{border-color:var(--r)}input[type=tel]{direction:ltr;text-align:right
   <section class="card"><h2 class="bal"><span class="n">3</span> المعلومات ديالك</h2>
    <label>السمية<input id="nm" autocomplete="name" maxlength="40" placeholder="السمية الكاملة"></label>
    <label>رقم التيليفون<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
-   <div class="rule">⏰ <b>مهم:</b> جي فالوقت اللي ختاريتي. <b>إلا فاتو 15 دقيقة</b> من بعد الوقت وما جيتيش، <b>الحجز كيتلغى</b> والكلود كيك كتمشي لزبون آخر.<br>💵 الخلاص فالمحل فاش تجي.</div>
+   <div class="rule">⏰ <b>مهم:</b> جي فالوقت اللي ختاريتي. <b>إلا فاتو 15 دقيقة</b> من بعد الوقت وما جيتيش، <b>الحجز كيتلغى</b> والكلود كيك كتمشي لزبون آخر.<br>📨 المحل غادي يأكد ليك الطلبية هنا ف هاد الصفحة.<br>💵 الخلاص فالمحل فاش تجي.</div>
    <p class="err" id="er"></p>
    <button class="go" id="go" type="submit">✅ احجز دابا</button></section>
  </form>
 
- <section class="card ok" id="ok" hidden><div class="em">🎉</div><h2 class="bal" id="okt">تم الحجز!</h2>
-  <div class="tk"><div class="muted">رقم الحجز ديالك</div><div class="code bal" id="cd"></div>
+ <section class="card ok" id="ok" hidden><div class="em" id="okE">📨</div><h2 class="bal" id="okt">توصلنا بالطلب ديالك!</h2>
+  <div class="stx" id="stb"></div>
+  <div class="tk"><div class="muted">رقم الطلبية ديالك</div><div class="code bal" id="cd"></div>
    <div class="row"><span>🏪 المحل</span><span id="oPos"></span></div>
    <div class="row"><span>📅 النهار</span><span id="oDay"></span></div>
    <div class="row"><span>⏰ الوقت</span><span id="oTime" style="direction:ltr"></span></div>
    <div id="oItems" style="border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:2px"></div>
    <div class="row" style="border-top:1px dashed var(--line);padding-top:6px"><span>💵 المجموع (فالمحل)</span><span id="oTot"></span></div></div>
-  <p class="rule" style="margin:0">⏰ جي فالوقت. <b>من بعد 15 دقيقة الحجز كيتلغى.</b><br>📸 دير كابتير (capture d'écran) ووري رقم الحجز فالكاشة.</p>
+  <p class="rule" style="margin:0">⏰ جي فالوقت. <b>من بعد 15 دقيقة الحجز كيتلغى.</b><br>📸 دير كابتير (capture d'écran) ووري رقم الطلبية فالكاشة.<br>🔖 خلي هاد الصفحة، ولا رجع ليها من نفس التيليفون باش تشوف واش تأكدات.</p>
   <a class="mapbtn" href="https://maps.app.goo.gl/RfbGwK1YLVBCw6dR8" target="_blank" rel="noopener">🗺️ الموقع ديال مورانڭو روان</a><button class="link" id="again" type="button">➕ حجز آخر</button></section>
 
  <div class="brand"><b>MORANGO</b><div>مورانڭو · سلا الجديدة 💛</div></div>
@@ -95,18 +97,22 @@ function paintMenu(){if(!menu.length){$('#menu').innerHTML='<p class="muted">م�
  $('#menu').innerHTML=menu.map(m=>`<div class="fl${qty[m.id]?' on':''}"><div class="nm">${m.icon||'🧁'} ${(m.name||'').replace(/^كلود كيك\s*·\s*/,'').replace(/^بولو نوڤيم\s*/,'')||m.name}<small>${(m.fr||'').replace(/^Claude cake\s*·\s*/,'')} · ${money(m.price)}</small></div><div class="st"><button type="button" data-m="${m.id}" data-s="-1" aria-label="ناقص">−</button><output>${qty[m.id]||0}</output><button type="button" data-m="${m.id}" data-s="1" aria-label="زايد">+</button></div></div>`).join('');
  const t=menu.reduce((a,m)=>a+(qty[m.id]||0)*m.price,0),n=Object.values(qty).reduce((a,b)=>a+b,0);$('#tot').textContent=(n?n+' حبة · ':'')+money(t)}
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m,s=+b.dataset.s;const n=Object.values(qty).reduce((a,c)=>a+c,0);if(s>0&&n>=20)return;qty[id]=Math.max(0,Math.min(12,(qty[id]||0)+s));if(!qty[id])delete qty[id];paintMenu()});
-function paintTimes(){const out=[];const now=new Date();for(let h=8;h<=21;h++)for(const mi of [0,30]){if(h===21&&mi>30)continue;const t=pad(h)+':'+pad(mi);let dis=day===null;if(day===0){const d=new Date();d.setHours(h,mi,0,0);dis=d.getTime()<now.getTime()+30*60000}out.push(`<button type="button" class="chip${time===t?' on':''}" data-t="${t}"${dis?' disabled':''}>${t}</button>`)}
+function paintTimes(){const out=[];const now=new Date();for(let h=12;h<=19;h++)for(const mi of [0,30]){if(h===19&&mi>0)continue;const t=pad(h)+':'+pad(mi);let dis=day===null;if(day===0){const d=new Date();d.setHours(h,mi,0,0);dis=d.getTime()<now.getTime()+30*60000}out.push(`<button type="button" class="chip${time===t?' on':''}" data-t="${t}"${dis?' disabled':''}>${t}</button>`)}
  $('#times').innerHTML=day===null?'<p class="muted" style="grid-column:1/-1">ختار النهار الأول</p>':out.join('');if(day===0&&!out.some(x=>!x.includes('disabled')))$('#times').innerHTML='<p class="muted" style="grid-column:1/-1">اليوم ما بقاش الوقت · ختار غدا 🙏</p>'}
 $('#times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;time=b.dataset.t;paintTimes()});
 document.querySelectorAll('#day [data-d]').forEach(b=>b.onclick=()=>{day=+b.dataset.d;time=null;document.querySelectorAll('#day [data-d]').forEach(x=>x.classList.toggle('on',x===b));paintTimes()});
 paintTimes();
 rpc('cc_menu').then(d=>{menu=Array.isArray(d)?d:[];paintMenu()}).catch(()=>{$('#menu').innerHTML='<p class="err">⚠️ ما كاينش الأنترنت، عاود حل الصفحة.</p>'});
-const ERR={phone:'⚠️ الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'⚠️ كتب السمية ديالك.',pos:'⚠️ ختار المحل.',date:'⚠️ ختار النهار.',time:'⚠️ ختار الوقت (من 8:00 حتى 21:30).',items:'⚠️ ختار على الأقل كلود كيك وحدة.',toomany:'⚠️ الحجز ماكسيموم 20 حبة. للكميات الكبيرة تواصل مع المحل.',limit:'⚠️ عندك ديجا 3 حجوزات فهاد النهار.'};
-function showOk(d){$('#f').hidden=true;$('#ok').hidden=false;window.scrollTo(0,0);$('#okt').textContent='تم الحجز، مرحبا '+d.name+'!';$('#cd').textContent=d.code;$('#oPos').textContent=POS[d.pos]||'';
+const ERR={phone:'⚠️ الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'⚠️ كتب السمية ديالك.',pos:'⚠️ ختار المحل.',date:'⚠️ ختار النهار.',time:'⚠️ ختار الوقت (من 12:00 حتى 19:00).',items:'⚠️ ختار على الأقل كلود كيك وحدة.',toomany:'⚠️ الحجز ماكسيموم 20 حبة. للكميات الكبيرة تواصل مع المحل.',limit:'⚠️ عندك ديجا 3 حجوزات فهاد النهار.'};
+const STX={new:['w','⏳','⏳ كنتسناو المحل يأكد الطلبية ديالك','غادي يبان ليك التأكيد هنا ف دقائق، خلي الصفحة محلولة 🙏'],ok:['g','✅','✅ تأكدات الطلبية ديالك! تقدر تجي','الكلود كيك ديالك كيتسناك فالوقت اللي ختاريتي'],ready:['g','✅','✅ تأكدات الطلبية ديالك! تقدر تجي','الكلود كيك ديالك واجدة ومحطوطة على جنب 📦'],done:['g','💛','🛍️ تسلمات الطلبية · بالصحة والراحة!',''],refuse:['b','😔','⛔ سمح لينا، ما قدرناش نقبلو هاد الطلبية',''],cancel:['b','⌛','❌ الحجز تلغى','']};let stT=null;
+function paintSt(st,note){const x=STX[st]||STX.new;$('#stb').className='stx '+x[0];$('#okE').textContent=x[1];$('#stb').innerHTML=x[2]+'<small>'+(st==='refuse'&&note?note+' · ':'')+x[3]+'</small>'}
+async function poll(code){try{const r=await rpc('cc_status',{p_code:code});if(r&&r.ok){paintSt(r.status,r.note);const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code===code){sv.status=r.status;localStorage.setItem(LSK,JSON.stringify(sv))}if(['done','refuse','cancel'].includes(r.status))return}}catch(_){}clearTimeout(stT);stT=setTimeout(()=>poll(code),document.hidden?60000:15000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#ok').hidden){const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code){clearTimeout(stT);poll(sv.code)}}});
+function showOk(d){$('#f').hidden=true;$('#ok').hidden=false;window.scrollTo(0,0);$('#okt').textContent='شكرا '+d.name+'، توصلنا بالطلبية!';$('#cd').textContent='#'+(d.num||'');paintSt(d.status||'new');clearTimeout(stT);stT=setTimeout(()=>poll(d.code),4000);$('#oPos').textContent=POS[d.pos]||'';
  const dd=new Date(d.date+'T12:00:00');$('#oDay').textContent=DN[dd.getDay()]+' '+dd.getDate()+'/'+(dd.getMonth()+1);$('#oTime').textContent=d.time;
  $('#oItems').innerHTML=(d.items||[]).map(l=>`<div class="row"><span>🧁 ${(l.name||'').replace(/^كلود كيك\s*·\s*/,'').replace(/^بولو نوڤيم\s*/,'')}</span><span>× ${l.qty}</span></div>`).join('');$('#oTot').textContent=money(d.total||0)}
 try{const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code&&sv.date>=ymd(new Date()))showOk(sv)}catch(_){}
-$('#again').onclick=()=>{try{localStorage.removeItem(LSK)}catch(_){}qty={};time=null;$('#ok').hidden=true;$('#f').hidden=false;paintMenu();paintTimes()};
+$('#again').onclick=()=>{clearTimeout(stT);try{localStorage.removeItem(LSK)}catch(_){}qty={};time=null;$('#ok').hidden=true;$('#f').hidden=false;paintMenu();paintTimes()};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();$('#er').textContent='';const nm=$('#nm').value.trim(),ph=$('#ph').value.trim();
  if(!Object.keys(qty).length)return $('#er').textContent=ERR.items;if(day===null)return $('#er').textContent=ERR.date;if(!time)return $('#er').textContent=ERR.time;if(nm.length<2)return $('#er').textContent=ERR.name;if(ph.replace(/\D/g,'').length<9)return $('#er').textContent=ERR.phone;
  $('#go').disabled=true;$('#go').textContent='⏳ …';
