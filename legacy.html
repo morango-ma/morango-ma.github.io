@@ -92,6 +92,7 @@ main{padding-inline:16px;padding-block:8px calc(var(--nav) + 96px);max-width:760
 #sf:has(.cartl){gap:8px!important}.cartl{max-height:34vh;overflow-y:auto}.cartl .prow:first-child{border-top:0}
 #sf:has(.cartl) .receipt{padding:6px 12px}#sf:has(.cartl) .receipt .tot{margin-top:0}
 .pkd{padding:8px 12px}.pkd summary{cursor:pointer;list-style:none;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkd summary::-webkit-details-marker{display:none}.pkd[open] summary{margin-bottom:6px}
+.needpick{outline:3px solid var(--bad,#c8102e);outline-offset:2px;animation:npk .5s ease 3}@keyframes npk{50%{transform:scale(1.04)}}@media (prefers-reduced-motion:reduce){.needpick{animation:none}}
 .quick.cgv{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:6px}.quick.cgv button{padding:8px 2px}
 .cc1,.cc2{display:flex;flex-direction:column;gap:8px;min-width:0}.paybar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.paybar .btn{min-width:0;width:100%;padding:8px;line-height:1.15;min-height:44px}.paybar .paybtn{grid-column:1/-1;order:-1;min-height:56px;font-size:1.15rem}.paybar{padding-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));bottom:calc(-24px - env(safe-area-inset-bottom,0px) + 14px)}
 #sf:has(.cc1) .alert{padding:6px 10px!important}
@@ -418,7 +419,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261221172227" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261222181055" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -9261,7 +9262,19 @@ function sheetCart() {
       const b = stepBad(c);
       if (b) return ferr("⚠️ " + iname(b[0]) + ": كيتباع غير " + sStep(b[0]) + " ب " + sStep(b[0]) + " (2، 4، 6…). صلح الكمية.");
     }
-    if (LOY().on && !st && !S.cust[p] && !((_a2 = S.bonPay) == null ? void 0 : _a2[p])) return ferr("⭐ خاص الزبون ديال الوفاء قبل الخلاص (السمية والتيليفون).");
+    if (LOY().on && !st && !S.cust[p] && !((_a2 = S.bonPay) == null ? void 0 : _a2[p])) {
+      toast("⭐ كليكي على «⭐ زبون الوفاء» الفوق: ختار الزبون ولا «📱 الوفاء بالـQR»", true);
+      try {
+        navigator.vibrate && navigator.vibrate(200);
+      } catch (_) {
+      }
+      const lb = $('#sheet [data-act="cust"]');
+      if (lb) {
+        lb.scrollIntoView({ block: "center", behavior: "smooth" });
+        lb.classList.add("needpick");
+      }
+      return ferr("⭐ قبل الخلاص: كليكي على «⭐ زبون الوفاء» الفوق وختار الزبون، ولا «📱 الوفاء بالـQR» إلا ما عندوش.");
+    }
     const lines = ids.filter((id) => c[id] > 0).map((id) => ({ item: id, qty: c[id], price: unitPx(id, c[id], c), unitCost: costOf(id, 0, p) }));
     const grossT = r2(lines.reduce((s, l) => s + l.qty * l.price, 0));
     const capL = st ? Math.max(0, r2(STAFF_CAP - staffUsed(st.uid))) : 0;
