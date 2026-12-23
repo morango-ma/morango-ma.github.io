@@ -419,7 +419,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261222181055" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261223080331" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -9426,8 +9426,10 @@ function sheetCart() {
       render();
       {
         const H = HW();
-        if (H.kind && H.auto) hwPrint(sh, t, { drawer: H.drawer && t.pay === "cash" });
-        else if (H.kind && H.drawer && t.pay === "cash") hwDrawer();
+        setTimeout(() => {
+          if (H.kind && H.auto) hwPrint(sh, t, { drawer: H.drawer && t.pay === "cash" });
+          else if (H.kind && H.drawer && t.pay === "cash") hwDrawer();
+        }, 30);
       }
       const bg = [];
       if (cliW) bg.push(cliW().catch(() => toast("⚠️ النقاط ديال الزبون ما تسجلاتش، عاود من صفحة الزبون.", true)));
@@ -10241,7 +10243,8 @@ function natOpen(id, name) {
   if (r === "perm") throw new Error("وافق على الإذن ديال USB اللي طلع، ومن بعد عاود ضغط");
   if (r !== "ok") throw new Error(r);
   return { kind: "nat", name: name || id, write: async (b) => {
-    const w = String(NAT().write(u8b64(b)));
+    const N = NAT();
+    const w = String(N.writeAsync ? await N.writeAsync(u8b64(b)) : N.write(u8b64(b)));
     if (w !== "ok") throw new Error(w);
   } };
 }
