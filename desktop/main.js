@@ -1,6 +1,6 @@
 // Morango for Mac: the live site in its own window, with direct receipt printing through CUPS (raw ESC/POS)
 const { app, BrowserWindow, ipcMain, shell, session, Menu } = require('electron');
-const { execFileSync, execFile } = require('child_process');
+const { execFileSync, execFile, spawn } = require('child_process');
 const WIN = process.platform === 'win32';
 const fs = require('fs'), path = require('path'), os = require('os');
 const HOME = 'https://morango-ma.github.io/';
@@ -44,9 +44,64 @@ app.whenReady().then(async () => {
     { role: 'windowMenu' }
   ]));
   create();
+  if (WIN) setTimeout(wStart, 3000); // warm up the printer helper before the first sale
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) create(); });
 });
+app.on('will-quit', () => { try { W.p && W.p.kill(); } catch (_) {} });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+/* Windows: one PowerShell kept open for all receipts (the print helper is compiled once, not at every receipt) */
+const W = { p: null, ready: false, buf: '', q: [], dead: 0 };
+function psPath(name) { const r = path.join(process.resourcesPath || __dirname, name); return fs.existsSync(r) ? r : path.join(__dirname, name); }
+function wStart() {
+  if (W.p || W.dead > 3) return;
+  try {
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', psPath('rawserver.ps1')], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    W.p = p; W.ready = false; W.buf = '';
+    p.stdout.setEncoding('utf8');
+    p.stdout.on('data', d => {
+      W.buf += d; let i;
+      while ((i = W.buf.indexOf('\n')) >= 0) {
+        const line = W.buf.slice(0, i).trim(); W.buf = W.buf.slice(i + 1);
+        if (!line.startsWith('@@')) continue;
+        const r = line.slice(2);
+        if (r === 'ready') { W.ready = true; wPump(); continue; }
+        const job = W.q.shift(); if (job) { clearTimeout(job.t); job.done(r); }
+        wPump();
+      }
+    });
+    const gone = () => { W.p = null; W.ready = false; W.dead++; const L = W.q.splice(0); L.forEach(j => { clearTimeout(j.t); j.fallback(); }); };
+    p.on('exit', gone); p.on('error', gone);
+  } catch (_) { W.p = null; W.dead++; }
+}
+function wPump() { const j = W.q.find(x => !x.sent); if (!j || !W.ready || !W.p) return; j.sent = true; try { W.p.stdin.write(j.printer + '\t' + j.file + '\n'); } catch (_) { j.fallback(); } }
+/* old way, one PowerShell per receipt: used only if the kept-open one is not working */
+function rawOnce(printer, f, cb) {
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', psPath('rawprint.ps1'), printer, f], { windowsHide: true, timeout: 30000 }, (err, out, errOut) => {
+    try { fs.unlinkSync(f); } catch (_) {}
+    const r = String(out || '').trim();
+    cb(r === 'ok' ? 'ok' : 'الطبع ما مشاش: ' + (r || String(errOut || (err && err.message) || '')).slice(0, 200));
+  });
+}
+function rawWrite(b64) {
+  return new Promise(res => {
+    if (!printer) return res('الطابعة ما مربوطاش');
+    const f = path.join(os.tmpdir(), 'morango-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.bin');
+    try { fs.writeFileSync(f, Buffer.from(String(b64 || ''), 'base64')); } catch (x) { return res('error: ' + x.message); }
+    if (!WIN) {
+      execFile('/usr/bin/lp', ['-d', printer, '-o', 'raw', f], (err, out, errOut) => { try { fs.unlinkSync(f); } catch (_) {} res(err ? 'الطبع ما مشاش: ' + String(errOut || err.message).slice(0, 200) : 'ok'); });
+      return;
+    }
+    wStart();
+    if (!W.p) return rawOnce(printer, f, res);
+    let finished = false; const done = r => { if (finished) return; finished = true; res(r === 'ok' ? 'ok' : 'الطبع ما مشاش: ' + r); };
+    const job = { printer, file: f, sent: false, done, fallback: () => { if (finished) return; finished = true; rawOnce(printer, f, res); } };
+    job.t = setTimeout(() => { const k = W.q.indexOf(job); if (k >= 0) W.q.splice(k, 1); try { W.p && W.p.kill(); } catch (_) {} job.fallback(); }, 20000);
+    W.q.push(job); wPump();
+  });
+}
+/* the page prints without waiting: the screen keeps working while the receipt goes out */
+ipcMain.handle('mnA', async (e, cmd, a) => { try { if (cmd === 'write') return await rawWrite(a[0]); return 'unknown'; } catch (x) { return 'error: ' + x.message; } });
 
 function printers() {
   try {
@@ -57,7 +112,7 @@ function printers() {
 
 ipcMain.on('mn', (e, cmd, a) => {
   try {
-    if (cmd === 'version') { e.returnValue = 'desktop-2'; return; }
+    if (cmd === 'version') { e.returnValue = 'desktop-3'; return; }
     if (cmd === 'fs') { const on = String(a[0]) === '1'; win.setFullScreen(on); cfgSet('fullscreen', on); e.returnValue = 'ok'; return; }
     if (cmd === 'isfs') { e.returnValue = win && win.isFullScreen() ? '1' : '0'; return; }
     if (cmd === 'list') {
@@ -71,25 +126,7 @@ ipcMain.on('mn', (e, cmd, a) => {
       if (!printers().includes(n)) { e.returnValue = 'الطابعة ما كايناش فالماك. زيدها من Réglages Système → Imprimantes'; return; }
       printer = n; e.returnValue = 'ok'; return;
     }
-    if (cmd === 'write') {
-      if (!printer) { e.returnValue = 'الطابعة ما مربوطاش'; return; }
-      const f = path.join(os.tmpdir(), 'morango-' + Date.now() + '.bin');
-      fs.writeFileSync(f, Buffer.from(String(a[0] || ''), 'base64'));
-      if (WIN) {
-        const ps = path.join(process.resourcesPath || __dirname, 'rawprint.ps1');
-        const script = fs.existsSync(ps) ? ps : path.join(__dirname, 'rawprint.ps1');
-        execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script, printer, f], { windowsHide: true, timeout: 30000 }, (err, out, errOut) => {
-          try { fs.unlinkSync(f); } catch (_) {}
-          const r = String(out || '').trim();
-          e.returnValue = r === 'ok' ? 'ok' : 'الطبع ما مشاش: ' + (r || String(errOut || (err && err.message) || '')).slice(0, 200);
-        });
-        return;
-      }
-      try { execFileSync('/usr/bin/lp', ['-d', printer, '-o', 'raw', f]); e.returnValue = 'ok'; }
-      catch (x) { e.returnValue = 'الطبع ما مشاش: ' + String(x.stderr || x.message).slice(0, 200); }
-      finally { try { fs.unlinkSync(f); } catch (_) {} }
-      return;
-    }
+    if (cmd === 'write') { rawWrite(a[0]).then(r => { e.returnValue = r; }); return; }
     if (cmd === 'printimg') {
       if (!printer) { e.returnValue = 'الطابعة ما مربوطاش'; return; }
       const [du, wmm, hmm] = a; const W = Math.max(40, +wmm || 72), H = Math.max(30, +hmm || 200);
