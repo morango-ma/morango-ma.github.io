@@ -415,7 +415,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261223090410"}</script>
+<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261223091009"}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>/* Morango standalone: Supabase backend behind the same db API the app uses (doc/collection/where/orderBy/limit/onSnapshot) */
 (function(){
@@ -541,19 +541,8 @@ async function fetchQ(c,F,O,N){if(!qLen&&navigator.onLine!==false){try{const doc
   return localQuery(await mirCol(c),F,O,N)}
 function query(c,F=[],O=null,N=null){const q={where:(f,op,v)=>query(c,[...F,[f,op,v]],O,N),orderBy:(f,d)=>query(c,F,[f,d||'asc'],N),limit:n=>query(c,F,O,n),
   get:async()=>{await ensure();return{docs:await fetchQ(c,F,O,N)}},
-  /* live query: the first load (and after a reconnect) takes the whole list; after that, only the documents that changed are fetched
-     (a sale used to make every till download 14 days of shifts again, ~3 MB each time) */
-  onSnapshot(cb,err){let alive=true,t=null,busy=false,again=false,rows=null,full=true;const pend=new Set();
-    const run=async()=>{if(!alive)return;if(busy){again=true;return}busy=true;try{await ensure();
-      if(full||!rows||pend.size>25||qLen||navigator.onLine===false){full=false;pend.clear();const docs=await fetchQ(c,F,O,N);rows=new Map(docs.map(d=>[d.id,{id:d.id,data:d.data()}]));if(alive)cb({docs})}
-      else if(pend.size){const ids=[...pend];pend.clear();const {data,error}=await retry(()=>sb.from('docs').select('id,data').eq('col',c).in('id',ids));if(error)throw error;
-        const got=new Map((data||[]).map(r=>[r.id,r.data]));let refill=false;
-        ids.forEach(id=>{const d=got.get(id);const ok=d!=null&&localQuery([{id,data:d}],F,null,null).length>0;if(ok)rows.set(id,{id,data:d});else if(rows.delete(id)&&N)refill=true});
-        try{if(data&&data.length)mirPut(c,data.map(r=>({id:r.id,data:r.data})))}catch(_){}
-        if(refill){full=true;busy=false;return run()}
-        let L=localQuery([...rows.values()],F,O,null);if(N&&L.length>N){L.slice(N).forEach(d=>rows.delete(d.id));L=L.slice(0,N)}if(alive)cb({docs:L})}
-    }catch(e){console.warn('snap',c,e);full=true;err&&err(e)}busy=false;if(again){again=false;run()}};
-    const off=listen(c,id=>{if(id==null)full=true;else pend.add(id);clearTimeout(t);t=setTimeout(run,150)});run();return()=>{alive=false;off()}},
+  onSnapshot(cb,err){let alive=true,t=null,busy=false,again=false;const run=async()=>{if(!alive)return;if(busy){again=true;return}busy=true;try{await ensure();const docs=await fetchQ(c,F,O,N);if(alive)cb({docs})}catch(e){console.warn('snap',c,e);err&&err(e)}busy=false;if(again){again=false;run()}};
+    const off=listen(c,()=>{clearTimeout(t);t=setTimeout(run,150)});run();return()=>{alive=false;off()}},
   doc:id=>docRef(c,id||rid()),add:async d=>{const id=rid();await docRef(c,id).set(d);return{id}}};return q}
 function docRef(c,id){return{id,
   get:async()=>{await ensure();if(!qLen&&navigator.onLine!==false){try{const {data,error}=await retry(()=>sb.from('docs').select('data').eq('col',c).eq('id',id).maybeSingle());if(error)throw error;setOff(false);if(data)mirPut(c,[{id,data:data.data}]);else mirDel(c,id);return snap(id,data?data.data:null)}catch(e){if(!isNet(e))throw e;setOff(true)}}return snap(id,await mirGet(c,id))},
