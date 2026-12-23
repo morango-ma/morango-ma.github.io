@@ -419,7 +419,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261223080331" };
+<script>window.MORANGO_CFG = { "url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261223084033" };
 </script>
 <script src="supabase-legacy.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -6424,6 +6424,7 @@ function ferr(m) {
     e.scrollIntoView({ block: "nearest" });
   } else toast(m, true);
 }
+const PAYL = {};
 function busy(f, on) {
   const b = $("button[type=submit]", f);
   if (b) b.disabled = on;
@@ -9255,7 +9256,7 @@ function sheetCart() {
    <div class="quick" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="opt" style="flex-direction:row;justify-content:center;gap:6px;padding:10px" data-act="bagtog" data-k="w" aria-pressed="${bagK === "w"}"><span>⚪ ساشي بلون · ${total0 >= 50 ? "مجاني" : money(+((_b = S.items[BAG_W]) == null ? void 0 : _b.price) || 2)}</span></button><button type="button" class="opt" style="flex-direction:row;justify-content:center;gap:6px;padding:10px" data-act="bagtog" data-k="b" aria-pressed="${bagK === "b"}"><span>🟤 ساشي مارون · ${total0 >= 100 ? "مجاني" : money(+((_c = S.items[BAG_B]) == null ? void 0 : _c.price) || 4)}</span></button></div><div class="receipt"><div class="tot"><span>المجموع</span><span>${money(total)}</span></div>${bagL ? `<div class="muted num">${bagLbl(bagL)}</div>` : ""}${useVal ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم الوفاء −${money(useVal)}</div>` : ""}${sDisc ? `<div class="muted num">قبل الخصم ${money(gross)} · خصم البائعة −${money(sDisc)}</div>` : ""}</div>
    <div class="quick cgv">${notes.map((v) => `<button type="button" data-act="given" data-v="${v}">${v}</button>`).join("")}<input id="cgiven" name="cgiven" class="big-in" style="background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px;min-width:0" type="text" inputmode="decimal" placeholder="💵 شحال عطاك؟ *" aria-label="المبلغ اللي عطى الزبون (ضروري)"></div><div id="chg"></div>${errP}
    <div class="btns paybar"><button type="button" class="btn" data-act="cclear">🗑️ فرغ</button>${(S.bonPay || {})[S.pos] ? "" : '<button type="button" class="btn" onclick="sheetBonNew()">📝 البون لكاسيير آخر</button>'}<button class="btn primary paybtn" type="submit">✅ سجل وعطي الوصل</button></div></div>`, async (f) => {
-    var _a2, _b2, _c2, _d;
+    var _a2, _b2, _c2, _d, _e;
     const sh = openShift(p);
     if (!sh) return ferr("ما كاينة حتى نوبة مفتوحة.");
     {
@@ -9295,12 +9296,19 @@ function sheetCart() {
       return ferr("💵 دخل شحال عطاك الزبون بالضبط (البيي ولا الصرف اللي عطاك).");
     }
     if (f.cgiven.value.trim() && !(given >= tot)) return ferr("المبلغ اللي عطى الزبون ناقص على المجموع.");
+    if (PAYL[p] && Date.now() - PAYL[p] < 2e4) return toast("⏳ البيعة كتسجل، تسنى شوية…");
+    {
+      const last = (((_b2 = openShift(p)) == null ? void 0 : _b2.tickets) || []).slice(-1)[0];
+      const sig = JSON.stringify(lines.map((l) => [l.item, l.qty]));
+      if (last && Date.now() - (+last.ts || 0) < 2e4 && r2(+last.total || 0) === tot && JSON.stringify((last.lines || []).map((l) => [l.item, l.qty])) === sig && !confirm("⚠️ نفس البيعة (" + money(tot) + ") تسجلات دابا. واش هادي بيعة جديدة ديال زبون آخر؟")) return;
+    }
+    PAYL[p] = Date.now();
     busy(f, true);
     try {
-      camClip("خلاص", ((_b2 = (S.bons || []).find((x) => {
+      camClip("خلاص", ((_c2 = (S.bons || []).find((x) => {
         var _a3;
         return x.id === ((_a3 = S.bonPay) == null ? void 0 : _a3[p]);
-      })) == null ? void 0 : _b2.no) || "");
+      })) == null ? void 0 : _c2.no) || "");
     } catch (_) {
     }
     try {
@@ -9309,7 +9317,7 @@ function sheetCart() {
       const fresh = await db.doc("shifts/" + sh.id).get();
       const tk = [...fresh.data().tickets || []];
       const t = { n: tk.length + 1, ts: Date.now(), lines, total: tot, pay: "cash", by: meName(), byId: me.id };
-      const bonId = (_c2 = S.bonPay) == null ? void 0 : _c2[p];
+      const bonId = (_d = S.bonPay) == null ? void 0 : _d[p];
       const bon = bonId && (S.bons || []).find((x) => x.id === bonId && x.status === "open");
       if (bon) {
         t.bon = bon.no;
@@ -9418,10 +9426,11 @@ function sheetCart() {
       if (S.staff) delete S.staff[p];
       if (S.bdOn) delete S.bdOn[p];
       if (S.bdCode) delete S.bdCode[p];
-      if ((_d = S.exch) == null ? void 0 : _d[p]) {
+      if ((_e = S.exch) == null ? void 0 : _e[p]) {
         t.exch = S.exch[p].no;
         delete S.exch[p];
       }
+      PAYL[p] = 0;
       sheetReceipt(sh, t);
       render();
       {
@@ -9440,6 +9449,7 @@ function sheetCart() {
       Promise.all(bg).catch(() => {
       });
     } catch (e) {
+      PAYL[p] = 0;
       fail(f, e);
     }
   }, (f) => {
