@@ -415,7 +415,7 @@ body.hasme .brand{flex-shrink:0}
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Morango"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-192.png">
 <style>/* iPhone home-screen app: keep content below the status bar / notch */@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg,#fff6f7);z-index:30;pointer-events:none}#sheet .panel{max-height:calc(100% - env(safe-area-inset-top) - 8px)}}</style>
-<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261224165532"}</script>
+<script>window.MORANGO_CFG={"url": "https://brxbykkrbpixrmjricco.supabase.co", "key": "sb_publishable_Z4BlEcmV2KvEW01prDcrRw_PmjsgEGl", "email": "app@morango.ma", "build": "20261225134249"}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>/* Morango standalone: Supabase backend behind the same db API the app uses (doc/collection/where/orderBy/limit/onSnapshot) */
 (function(){
@@ -578,7 +578,7 @@ const UNITS=['قطعة','بلاكة','كادر','باطو','كغ','غ','لتر',
 const UF={'كغ':['m',1000],'غ':['m',1],'لتر':['v',1000],'مل':['v',1],'قطعة':['c',1],'علبة':['b',1],'كيس':['s',1],'بلاكة':['p',1],'كادر':['q',1],'باطو':['t',1]};
 const unitsFor=u=>{const f=UF[u]?.[0];return f?Object.keys(UF).filter(k=>UF[k][0]===f):[u]};
 const defLineUnit=u=>({'كغ':'غ','لتر':'مل'}[u]||u);
-const conv=(q,from,to)=>{if(!from||from===to||!UF[from]||!UF[to]||UF[from][0]!==UF[to][0])return +q||0;return (+q||0)*UF[from][1]/UF[to][1]};
+const conv=(q,from,to)=>{/* g and ml count as the same for food (milk, water, oil): 500 g of milk in a recipe = 0.5 L, not 500 L */const MV=f=>f==='m'||f==='v';if(from&&to&&from!==to&&UF[from]&&UF[to]&&UF[from][0]!==UF[to][0]&&MV(UF[from][0])&&MV(UF[to][0]))return (+q||0)*UF[from][1]/UF[to][1];if(!from||from===to||!UF[from]||!UF[to]||UF[from][0]!==UF[to][0])return +q||0;return (+q||0)*UF[from][1]/UF[to][1]};
 /* quantity of a recipe line expressed in the ingredient's own (stock) unit */
 const cq=(l,v)=>S.items[l.item]?.ceil?Math.ceil(v-1e-6):v;
 const lineQty=l=>{const it=S.items[l.item],iu=it?.unit,lu=l.unit||iu;if(lu&&iu&&lu!==iu&&isW(lu)&&!isW(iu)){const w=uwG(it);if(w>0)return (+l.qty||0)*UF[lu][1]/w}return conv(l.qty,lu,iu)};
