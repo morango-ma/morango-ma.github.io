@@ -52,6 +52,17 @@ button{font:inherit;color:inherit}
 .qty button.p{background:var(--gold);color:var(--ink)}
 .qty output{min-width:22px;text-align:center;font-weight:700;font-size:1.05rem}
 
+/* promo */
+.promo{border:1px solid var(--gold);border-radius:6px;padding:18px 16px;margin:0 0 18px;background:linear-gradient(160deg,#2A2440 0,#1A2440 60%);position:relative}
+.promo .big{font-family:"Aref Ruqaa",serif;color:var(--gold2);font-size:2.1rem;line-height:1.1;margin:0}
+.promo .big s{color:var(--mu);font-size:1.2rem;text-decoration-thickness:1px;margin-inline-start:8px}
+.promo p{margin:6px 0 12px;color:var(--cream);opacity:.9;font-size:.95rem}
+.left{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:3px;padding:2px 10px;font-size:.9rem}
+.pf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.pf button{display:flex;align-items:center;gap:8px;padding:6px;border-radius:4px;border:1px solid var(--line);background:var(--ink2);cursor:pointer;text-align:right}
+.pf button svg{width:46px;height:38px;flex:none}
+.pf button[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:rgba(201,164,92,.12)}
+.pf button:disabled{opacity:.4;cursor:not-allowed}
 /* time */
 .day{font-family:"Aref Ruqaa",serif;font-size:1.5rem;color:var(--gold2);margin:0 0 12px}
 .times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -117,7 +128,7 @@ footer b{display:block;color:var(--gold);letter-spacing:.42em;font-weight:600;di
   <section class="step"><h2><i>٣</i> إمتى غادي تجي؟</h2>
    <p class="day">الخميس 31 دجنبر</p>
    <div class="times" id="times"></div>
-   <p class="hint" style="margin-top:10px">الطلبية خاصها تكون جوج سوايع قبل الوقت اللي ختاريتي.</p></section>
+   <p class="hint" style="margin-top:10px" id="thint">الطلبية خاصها تكون جوج سوايع قبل الوقت اللي ختاريتي.</p></section>
 
   <section class="step"><h2><i>٤</i> المعلومات ديالك</h2>
    <label>السمية<input id="nm" autocomplete="name" maxlength="40" placeholder="السمية الكاملة"></label>
@@ -170,10 +181,11 @@ function flavour(fr){fr=(fr||'').toLowerCase();return fr.includes('framboise')?'
 function size(fr){fr=(fr||'').toLowerCase();return fr.includes('3d')?['3D',2]:fr.startsWith('grande')?['كبيرة',1]:fr.startsWith('petite')?['صغيرة',3]:['',0]}
 function stepper(id){const n=qty[id]||0;return `<div class="qty"><button type="button" data-m="${id}" data-s="-1" aria-label="نقص">−</button><output aria-live="polite">${n}</output><button type="button" class="p" data-m="${id}" data-s="1" aria-label="زيد">+</button></div>`}
 function paintMenu(){if(!menu.length){$('#menu').innerHTML='<p class="hint">ما كاين حتى منتوج دابا. عاود شوف من بعد.</p>';paintBar();return}
- const bu=menu.filter(m=>m.sec==='buche'),en=menu.filter(m=>m.sec!=='buche'),G={};
+ const pr=menu.filter(m=>m.sec==='promo'),bu=menu.filter(m=>m.sec==='buche'),en=menu.filter(m=>m.sec==='entremet'||m.sec==='pack'),G={};
  bu.forEach(m=>{const f=flavour(m.fr);(G[f]=G[f]||[]).push(m)});
  const order=['framboise','citron','noir','lait','amande'];
  let h='';
+ if(pr.length){const left=+pr[0].left||0,pick=pr.find(m=>qty[m.id]);h+=`<div class="promo"><p class="big">البوش الصغيرة بـ 70 درهم<s>150</s></p><p>عرض راس العام: بوش وحدة لكل زبون، والاستلام نهار 31 دجنبر من 15:00 حتى 19:00.</p><span class="left">${left?'بقاو '+left+' بوش':'سالا العرض'}</span><div class="pf">${pr.map(m=>{const f=flavour(m.fr);return `<button type="button" data-pr="${m.id}" aria-pressed="${!!qty[m.id]}"${!left&&!qty[m.id]?' disabled':''}>${bucheSVG(f)}<span><b>${FL[f].n}</b></span></button>`}).join('')}</div>${pick?'<p style="margin:10px 0 0;color:var(--gold2)">ختاريتي '+esc(FL[flavour(pick.fr)].n)+'. عاود كليكي باش تحيدها.</p>':''}</div>`}
  if(bu.length){h+='<div class="grp">البوش</div>';
   order.filter(f=>G[f]).forEach(f=>{const L=G[f].sort((a,b)=>size(a.fr)[1]-size(b.fr)[1]);
    h+=`<div class="prod"><div class="art">${bucheSVG(f)}</div><div><h3>بوش ${FL[f].n}</h3><div class="fr">Bûche ${f==='noir'?'chocolat noir':f==='lait'?'chocolat au lait':f}</div><div class="opts">${L.map(m=>{const s=size(m.fr)[0];return `<div class="opt${qty[m.id]?' on':''}"><span><bdi class="sz">${s||'وحدة'}</bdi> <bdi class="pr">${money(m.price)}</bdi></span>${stepper(m.id)}</div>`}).join('')}</div></div></div>`})}
@@ -181,15 +193,16 @@ function paintMenu(){if(!menu.length){$('#menu').innerHTML='<p class="hint">ما
   en.forEach(m=>{h+=`<div class="prod"><div class="art">${entSVG(m.id)}</div><div><h3>${esc((m.name||'').replace(/^أون?ترومي\s*/,'').replace(/^أنطروميه\s*/,''))}</h3><div class="fr">${esc(m.fr)}</div><div class="opts"><div class="opt${qty[m.id]?' on':''}"><span class="pr" style="margin:0">${money(m.price)}</span>${stepper(m.id)}</div></div></div></div>`})}
  $('#menu').innerHTML=h;paintBar()}
 function paintBar(){const t=menu.reduce((a,m)=>a+(qty[m.id]||0)*m.price,0),n=Object.values(qty).reduce((a,b)=>a+b,0);$('#tot').textContent=money(t);$('#tn').textContent=n?(n===1?'منتوج واحد':n+' منتوجات'):'ما ختاريتي والو'}
-$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m,s=+b.dataset.s,n=Object.values(qty).reduce((a,c)=>a+c,0);if(s>0&&n>=30)return;qty[id]=Math.max(0,Math.min(10,(qty[id]||0)+s));if(!qty[id])delete qty[id];paintMenu()});
+$('#menu').addEventListener('click',e=>{const p=e.target.closest('[data-pr]');if(p&&!p.disabled){const id=p.dataset.pr,on=!!qty[id];menu.filter(m=>m.sec==='promo').forEach(m=>delete qty[m.id]);if(!on)qty[id]=1;if(hasPromo()&&time&&(time<'15:00'||time>'19:00'))time=null;paintMenu();paintTimes();return}const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m,s=+b.dataset.s,n=Object.values(qty).reduce((a,c)=>a+c,0);if(s>0&&n>=30)return;qty[id]=Math.max(0,Math.min(10,(qty[id]||0)+s));if(!qty[id])delete qty[id];paintMenu()});
 document.querySelectorAll('#shops [data-p]').forEach(b=>b.onclick=()=>{pos=b.dataset.p;document.querySelectorAll('#shops [data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mapA').href=MAP[pos]});
-function paintTimes(){const out=[],now=Date.now();for(let h=10;h<=21;h++)for(const mi of [0,30]){if(h===21&&mi)continue;const t=pad(h)+':'+pad(mi),dis=new Date(NYD+'T'+t+':00+01:00').getTime()<now+2*3600000;out.push(`<button type="button" class="t" data-t="${t}" aria-pressed="${time===t}"${dis?' disabled':''}>${t}</button>`)}
- $('#times').innerHTML=out.some(x=>!x.includes('disabled'))?out.join(''):'<p class="hint" style="grid-column:1/-1">الطلبيات تسدات. شكرا ليكم.</p>'}
+const hasPromo=()=>menu.some(m=>m.sec==='promo'&&qty[m.id]);
+function paintTimes(){const out=[],now=Date.now(),hp=hasPromo();for(let h=10;h<=21;h++)for(const mi of [0,30]){if(h===21&&mi)continue;const t=pad(h)+':'+pad(mi),dis=new Date(NYD+'T'+t+':00+01:00').getTime()<now+2*3600000||(hp&&(t<'15:00'||t>'19:00'));out.push(`<button type="button" class="t" data-t="${t}" aria-pressed="${time===t}"${dis?' disabled':''}>${t}</button>`)}
+ $('#thint').textContent=hp?'البوش ديال العرض كتتاخد من 15:00 حتى 19:00.':'الطلبية خاصها تكون جوج سوايع قبل الوقت اللي ختاريتي.';$('#times').innerHTML=out.some(x=>!x.includes('disabled'))?out.join(''):'<p class="hint" style="grid-column:1/-1">الطلبيات تسدات. شكرا ليكم.</p>'}
 $('#times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;time=b.dataset.t;paintTimes()});
 paintTimes();
 rpc('ny_menu').then(d=>{menu=Array.isArray(d)?d:[];paintMenu()}).catch(()=>{$('#menu').innerHTML='<p class="err">ما كاينش الأنترنت. عاود حل الصفحة.</p>'});
 
-const ERR={phone:'الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'كتب السمية ديالك.',pos:'ختار المحل.',date:'النهار ماشي صحيح.',time:'ختار الوقت.',late:'هاد الوقت قريب بزاف. ختار وقت من بعد جوج سوايع.',items:'ختار على الأقل منتوج واحد.',toomany:'الطلبية فيها ماكسيموم 30 منتوج. للكميات الكبيرة تواصل مع المحل.',limit:'عندك ديجا 3 طلبيات فهاد النهار.'};
+const ERR={phone:'الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'كتب السمية ديالك.',pos:'ختار المحل.',date:'النهار ماشي صحيح.',time:'ختار الوقت.',late:'هاد الوقت قريب بزاف. ختار وقت من بعد جوج سوايع.',items:'ختار على الأقل منتوج واحد.',toomany:'الطلبية فيها ماكسيموم 30 منتوج. للكميات الكبيرة تواصل مع المحل.',limit:'عندك ديجا 3 طلبيات فهاد النهار.',promo1:'العرض: بوش وحدة لكل زبون.',promotime:'البوش ديال العرض كتتاخد من 15:00 حتى 19:00.',promodone:'هاد الرقم ديجا خدا البوش ديال العرض.',promoout:'سالا العرض. تقدر تختار بوش أخرى بالثمن العادي.'};
 const STX={new:['w','كنتسناو المحل يأكد الطلبية','غادي يبان التأكيد هنا. خلي الصفحة محلولة.'],ok:['g','تأكدات الطلبية ديالك','كنوجدوها ليك للوقت اللي ختاريتي.'],ready:['g','الطلبية ديالك واجدة','مرحبا بيك فالمحل.'],done:['g','تسلمات الطلبية','عام سعيد!'],refuse:['b','ما قدرناش نقبلو هاد الطلبية',''],cancel:['b','الطلبية تلغات','']};let stT=null;
 function paintSt(st,note){const x=STX[st]||STX.new;$('#stb').className='st '+x[0];$('#stb').innerHTML=esc(x[1])+'<small>'+esc((st==='refuse'&&note?note+'. ':'')+x[2])+'</small>'}
 async function poll(code){try{const r=await rpc('cc_status',{p_code:code});if(r&&r.ok){paintSt(r.status,r.note);const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code===code){sv.status=r.status;localStorage.setItem(LSK,JSON.stringify(sv))}if(['done','refuse','cancel'].includes(r.status))return}}catch(_){}clearTimeout(stT);stT=setTimeout(()=>poll(code),document.hidden?60000:15000)}
@@ -209,7 +222,7 @@ async function submit(){$('#er').textContent='';const nm=$('#nm').value.trim(),p
  const fail=(k,el)=>{$('#er').textContent=ERR[k]||'وقع مشكل. عاود جرب.';(el||$('#er')).scrollIntoView({behavior:'smooth',block:'center'})};
  if(!Object.keys(qty).length)return fail('items',$('#menu'));if(!time)return fail('time',$('#times'));if(nm.length<2)return fail('name',$('#nm'));if(ph.replace(/\D/g,'').length<9)return fail('phone',$('#ph'));
  $('#go').disabled=true;$('#go').textContent='…';
- try{const d=await rpc('ny_reserve',{p_phone:ph,p_name:nm,p_pos:pos,p_date:NYD,p_time:time,p_items:qty,p_note:$('#nt').value.trim()});if(!d||!d.ok)return fail((d&&d.err)||'items');
+ try{const d=await rpc('ny_reserve',{p_phone:ph,p_name:nm,p_pos:pos,p_date:NYD,p_time:time,p_items:qty,p_note:$('#nt').value.trim()});if(!d||!d.ok){if(d&&d.err==='promoout')rpc('ny_menu').then(x=>{menu=Array.isArray(x)?x:menu;menu.filter(m=>m.sec==='promo').forEach(m=>delete qty[m.id]);paintMenu();paintTimes()}).catch(()=>{});return fail((d&&d.err)||'items')}
   showOk(d);try{localStorage.setItem(LSK,JSON.stringify(d))}catch(_){}}
  catch(_){$('#er').textContent='ما كاينش الأنترنت. عاود جرب.'}finally{$('#go').disabled=false;$('#go').textContent='أكد الطلبية'}}
 $('#go').onclick=submit;$('#f').addEventListener('submit',e=>{e.preventDefault();submit()});
