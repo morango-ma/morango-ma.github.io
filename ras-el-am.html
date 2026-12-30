@@ -133,9 +133,9 @@ footer b{display:block;color:var(--gold);letter-spacing:.42em;font-weight:600;di
    <p class="hint" style="margin-top:10px" id="thint">خاصك تدير الطلبية على الأقل جوج سوايع قبل الوقت اللي ختاريتي.</p></section>
 
   <section class="step"><h2><i>٤</i> المعلومات ديالك</h2>
-   <label>السمية<input id="nm" autocomplete="name" maxlength="40" placeholder="السمية الكاملة"></label>
+   <label>السمية والكنية<input id="nm" autocomplete="name" maxlength="40" placeholder="مثلا: سلمى بناني"></label>
    <label>رقم التيليفون<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
-   <label>ملاحظة <span style="color:var(--mu);font-weight:400">(اختياري)</span><textarea id="nt" maxlength="200" placeholder="مثلا: كتبو على البوش Bonne année"></textarea></label>
+   
    <ul class="terms"><li>المحل كيأكد ليك الطلبية هنا ف هاد الصفحة.</li><li>الخلاص فالمحل ملي تجي تاخدها.</li><li>عرض البوش بـ 70 درهم: خاصك توري الكود ديال الطلبية فالمحل.</li><li>جي فالوقت اللي ختاريتي: إلا فاتت 15 دقيقة وما جيتيش، الطلبية كتتلغى والمنتوج كيتباع.</li></ul>
    <p class="err" id="er"></p></section>
  </form>
@@ -205,7 +205,7 @@ $('#times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if
 paintTimes();
 const loadMenu=()=>rpc('ny_menu').then(d=>{menu=Array.isArray(d)?d:[];paintMenu();const p=menu.find(m=>m.sec==='promo'&&m.open===false);if(p&&p.opens){const w=new Date(p.opens).getTime()-Date.now()+5000;if(w>0&&w<36*3600000)setTimeout(loadMenu,w)}});loadMenu().catch(()=>{$('#menu').innerHTML='<p class="err">ما كاينش الأنترنت. عاود حل الصفحة.</p>'});
 
-const ERR={promosoon:'العرض ديال 70 درهم كيبدا نهار 31/12 من 9:00 ديال الصباح.',phone:'الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'كتب السمية ديالك.',pos:'ختار المحل.',date:'النهار ماشي صحيح.',time:'ختار الوقت (من 12:00 حتى 19:00).',late:'هاد الوقت قريب بزاف. ختار وقت من بعد جوج سوايع.',items:'ختار على الأقل منتوج واحد.',toomany:'الطلبية فيها ماكسيموم 30 منتوج. للكميات الكبيرة تواصل مع المحل.',limit:'عندك ديجا 3 طلبيات فهاد النهار.',promo1:'العرض: بوش وحدة لكل زبون.',promotime:'الاستلام من 12:00 حتى 19:00.',promodone:'هاد الرقم ديجا خدا البوش ديال العرض.',promoout:'سالا العرض. تقدر تختار بوش أخرى بالثمن العادي.'};
+const ERR={promosoon:'العرض ديال 70 درهم كيبدا نهار 31/12 من 9:00 ديال الصباح.',phone:'الرقم ماشي صحيح. كتب رقم مغربي ديال 10 أرقام.',name:'كتب السمية والكنية ديالك.',pos:'ختار المحل.',date:'النهار ماشي صحيح.',time:'ختار الوقت (من 12:00 حتى 19:00).',late:'هاد الوقت قريب بزاف. ختار وقت من بعد جوج سوايع.',items:'ختار على الأقل منتوج واحد.',toomany:'الطلبية فيها ماكسيموم 30 منتوج. للكميات الكبيرة تواصل مع المحل.',limit:'عندك ديجا 3 طلبيات فهاد النهار.',promo1:'العرض: بوش وحدة لكل زبون.',promotime:'الاستلام من 12:00 حتى 19:00.',promodone:'هاد الرقم ديجا خدا البوش ديال العرض.',promoout:'سالا العرض. تقدر تختار بوش أخرى بالثمن العادي.'};
 const STX={new:['w','كنتسناو المحل يأكد الطلبية','غادي يبان التأكيد هنا. خلي الصفحة محلولة.'],ok:['g','تأكدات الطلبية ديالك','كنوجدوها ليك للوقت اللي ختاريتي.'],ready:['g','الطلبية ديالك واجدة','مرحبا بيك فالمحل.'],done:['g','تسلمات الطلبية','عام سعيد!'],refuse:['b','ما قدرناش نقبلو هاد الطلبية',''],cancel:['b','الطلبية تلغات','']};let stT=null;
 function paintSt(st,note){const x=STX[st]||STX.new;$('#stb').className='st '+x[0];$('#stb').innerHTML=esc(x[1])+'<small>'+esc((st==='refuse'&&note?note+'. ':'')+x[2])+'</small>'}
 async function poll(code){try{const r=await rpc('cc_status',{p_code:code});if(r&&r.ok){paintSt(r.status,r.note);const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code===code){sv.status=r.status;localStorage.setItem(LSK,JSON.stringify(sv))}if(['done','refuse','cancel'].includes(r.status))return}}catch(_){}clearTimeout(stT);stT=setTimeout(()=>poll(code),document.hidden?60000:15000)}
@@ -215,7 +215,7 @@ function showOk(d){$('#f').hidden=true;$('#bar').hidden=true;$('#trk').hidden=tr
  $('#oPos').textContent=POS[d.pos]||'';if(MAP[d.pos])$('#mapB').href=MAP[d.pos];$('#oDay').textContent='الخميس 31 دجنبر';$('#oTime').textContent=d.time||'';
  $('#shot').hidden=!(d.items||[]).some(l=>/^f_buche_promo_/.test(l.item));$('#oItems').innerHTML=(d.items||[]).map(l=>`<div class="kv"><span style="color:var(--cream)">${esc(l.name)}</span><span>× ${+l.qty}</span></div>`).join('');$('#oTot').textContent=money(d.total||0)}
 try{const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code)showOk(sv)}catch(_){}
-$('#again').onclick=()=>{clearTimeout(stT);try{localStorage.removeItem(LSK)}catch(_){}qty={};time=null;$('#nt').value='';$('#ok').hidden=true;$('#f').hidden=false;$('#bar').hidden=false;$('#trk').hidden=false;paintMenu();paintTimes()};
+$('#again').onclick=()=>{clearTimeout(stT);try{localStorage.removeItem(LSK)}catch(_){}qty={};time=null;$('#ok').hidden=true;$('#f').hidden=false;$('#bar').hidden=false;$('#trk').hidden=false;paintMenu();paintTimes()};
 async function track(code){code=String(code||'').replace(/\D/g,'');$('#ter').textContent='';if(code.length!==6)return $('#ter').textContent='الكود فيه 6 أرقام.';
  $('#tgo').disabled=true;try{const r=await rpc('cc_status',{p_code:code});if(!r||!r.ok)return $('#ter').textContent='ما لقيناش هاد الكود. تأكد منو.';const d=Object.assign({name:''},r);showOk(d);paintSt(r.status,r.note);try{localStorage.setItem(LSK,JSON.stringify(d))}catch(_){}}
  catch(_){$('#ter').textContent='ما كاينش الأنترنت. عاود جرب.'}finally{$('#tgo').disabled=false}}
@@ -223,9 +223,9 @@ $('#tgo').onclick=()=>track($('#tc').value);$('#tc').addEventListener('keydown',
 {const q=new URLSearchParams(location.search).get('c');if(q)track(q)}
 async function submit(){$('#er').textContent='';const nm=$('#nm').value.trim(),ph=$('#ph').value.trim();
  const fail=(k,el)=>{$('#er').textContent=ERR[k]||'وقع مشكل. عاود جرب.';(el||$('#er')).scrollIntoView({behavior:'smooth',block:'center'})};
- if(!Object.keys(qty).length)return fail('items',$('#menu'));if(!time)return fail('time',$('#times'));if(nm.length<2)return fail('name',$('#nm'));if(ph.replace(/\D/g,'').length<9)return fail('phone',$('#ph'));
+ if(!Object.keys(qty).length)return fail('items',$('#menu'));if(!time)return fail('time',$('#times'));if(nm.split(/\s+/).filter(w=>w.length>=2).length<2)return fail('name',$('#nm'));if(ph.replace(/\D/g,'').length<9)return fail('phone',$('#ph'));
  $('#go').disabled=true;$('#go').textContent='…';
- try{const d=await rpc('ny_reserve',{p_phone:ph,p_name:nm,p_pos:pos,p_date:NYD,p_time:time,p_items:qty,p_note:$('#nt').value.trim()});if(!d||!d.ok){if(d&&d.err==='promoout')rpc('ny_menu').then(x=>{menu=Array.isArray(x)?x:menu;menu.filter(m=>m.sec==='promo').forEach(m=>delete qty[m.id]);paintMenu();paintTimes()}).catch(()=>{});return fail((d&&d.err)||'items')}
+ try{const d=await rpc('ny_reserve',{p_phone:ph,p_name:nm,p_pos:pos,p_date:NYD,p_time:time,p_items:qty});if(!d||!d.ok){if(d&&d.err==='promoout')rpc('ny_menu').then(x=>{menu=Array.isArray(x)?x:menu;menu.filter(m=>m.sec==='promo').forEach(m=>delete qty[m.id]);paintMenu();paintTimes()}).catch(()=>{});return fail((d&&d.err)||'items')}
   showOk(d);try{localStorage.setItem(LSK,JSON.stringify(d))}catch(_){}}
  catch(_){$('#er').textContent='ما كاينش الأنترنت. عاود جرب.'}finally{$('#go').disabled=false;$('#go').textContent='أكد الطلبية'}}
 $('#go').onclick=submit;$('#f').addEventListener('submit',e=>{e.preventDefault();submit()});
