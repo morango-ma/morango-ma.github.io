@@ -102,6 +102,7 @@ details.trk summary{cursor:pointer;font-weight:600;color:var(--gold2)}
 .st{margin:16px 0;padding:12px 14px;border-radius:4px;font-weight:600}
 .st small{display:block;font-weight:400;opacity:.85}
 .st.w{background:rgba(230,207,154,.12);border:1px solid var(--gold)}.st.g{background:rgba(88,184,120,.14);border:1px solid #58B878}.st.b{background:rgba(193,38,60,.16);border:1px solid var(--red)}
+.shot{margin:14px 0 0;padding:12px 14px;border-radius:4px;background:var(--red);color:#fff;font-weight:700;line-height:1.5}.shot small{display:block;font-weight:400;opacity:.95}
 .link{background:none;border:0;color:var(--gold2);text-decoration:underline;cursor:pointer;padding:0;margin-top:14px;font-weight:600}
 footer{text-align:center;color:var(--mu);font-size:.85rem;padding:30px 0 0}
 footer b{display:block;color:var(--gold);letter-spacing:.42em;font-weight:600;direction:ltr;margin-bottom:4px}
@@ -135,7 +136,7 @@ footer b{display:block;color:var(--gold);letter-spacing:.42em;font-weight:600;di
    <label>السمية<input id="nm" autocomplete="name" maxlength="40" placeholder="السمية الكاملة"></label>
    <label>رقم التيليفون<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
    <label>ملاحظة <span style="color:var(--mu);font-weight:400">(اختياري)</span><textarea id="nt" maxlength="200" placeholder="مثلا: كتبو على البوش Bonne année"></textarea></label>
-   <ul class="terms"><li>المحل كيأكد ليك الطلبية هنا ف هاد الصفحة.</li><li>الخلاص فالمحل ملي تجي تاخدها.</li><li>إلا فاتت 30 دقيقة من بعد الوقت وما جيتيش، الطلبية كتتلغى.</li></ul>
+   <ul class="terms"><li>المحل كيأكد ليك الطلبية هنا ف هاد الصفحة.</li><li>الخلاص فالمحل ملي تجي تاخدها.</li><li>عرض البوش بـ 70 درهم: خاصك توري الكود ديال الطلبية فالمحل.</li><li>إلا فاتت 30 دقيقة من بعد الوقت وما جيتيش، الطلبية كتتلغى.</li></ul>
    <p class="err" id="er"></p></section>
  </form>
 
@@ -144,6 +145,7 @@ footer b{display:block;color:var(--gold);letter-spacing:.42em;font-weight:600;di
    <h2 id="okt">توصلنا بالطلبية ديالك</h2>
    <div style="color:var(--mu)">رقم الطلبية</div><div class="num" id="cd"></div>
    <div style="color:var(--mu);margin-bottom:6px">كود الطلبية، حفظو باش تشوف واش تأكدات</div><div class="code" id="kc"></div>
+   <div class="shot" id="shot" hidden>📸 دير دابا capture d'écran لهاد الصفحة<small>كود الطلبية ضروري باش تاخد البوش بـ 70 درهم فالمحل. بلا الكود، البوش كتخلص بالثمن العادي.</small></div>
    <div class="st w" id="stb"></div>
    <div class="kv"><span>المحل</span><span id="oPos"></span></div>
    <div class="kv"><span>النهار</span><span id="oDay"></span></div>
@@ -211,7 +213,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#ok')
 function showOk(d){$('#f').hidden=true;$('#bar').hidden=true;$('#trk').hidden=true;$('#ok').hidden=false;window.scrollTo(0,0);
  $('#okt').textContent=d.name?'شكرا '+d.name:'الطلبية ديالك';$('#cd').textContent='#'+(d.num||'');$('#kc').textContent=d.code||'';paintSt(d.status||'new');clearTimeout(stT);stT=setTimeout(()=>poll(d.code),4000);
  $('#oPos').textContent=POS[d.pos]||'';if(MAP[d.pos])$('#mapB').href=MAP[d.pos];$('#oDay').textContent='الخميس 31 دجنبر';$('#oTime').textContent=d.time||'';
- $('#oItems').innerHTML=(d.items||[]).map(l=>`<div class="kv"><span style="color:var(--cream)">${esc(l.name)}</span><span>× ${+l.qty}</span></div>`).join('');$('#oTot').textContent=money(d.total||0)}
+ $('#shot').hidden=!(d.items||[]).some(l=>/^f_buche_promo_/.test(l.item));$('#oItems').innerHTML=(d.items||[]).map(l=>`<div class="kv"><span style="color:var(--cream)">${esc(l.name)}</span><span>× ${+l.qty}</span></div>`).join('');$('#oTot').textContent=money(d.total||0)}
 try{const sv=JSON.parse(localStorage.getItem(LSK)||'null');if(sv&&sv.code)showOk(sv)}catch(_){}
 $('#again').onclick=()=>{clearTimeout(stT);try{localStorage.removeItem(LSK)}catch(_){}qty={};time=null;$('#nt').value='';$('#ok').hidden=true;$('#f').hidden=false;$('#bar').hidden=false;$('#trk').hidden=false;paintMenu();paintTimes()};
 async function track(code){code=String(code||'').replace(/\D/g,'');$('#ter').textContent='';if(code.length!==6)return $('#ter').textContent='الكود فيه 6 أرقام.';
